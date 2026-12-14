@@ -7,11 +7,10 @@ import sys
 
 #AiiDA classes and functions
 from aiida.engine import submit
-from aiida.orm import Bool, Dict, Float, Int, KpointsData, List, StructureData, load_code, load_node
+from aiida.orm import Bool, Dict, Float, Int, KpointsData, StructureData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
 from aiida_siesta.workflows.basis_optimization import BasisOptimizationWorkChain
-from aiida_siesta.workflows.simplex_basis import SimplexBasisOptimization
 
 try:
     codename = sys.argv[1]

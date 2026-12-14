@@ -29,14 +29,12 @@
 import sys
 
 from aiida.orm import load_node
-import matplotlib
 import matplotlib.pyplot as plt
-import numpy as np
 
 try:
     stm_id = int(sys.argv[1])
-except:
-    print("Must provide as parameter the stm_array ID", sys.stderr)
+except (IndexError, ValueError):
+    print("Must provide as parameter the stm_array ID", file=sys.stderr)
     sys.exit(1)
 
 arraydata = load_node(stm_id)
@@ -46,7 +44,7 @@ X = arraydata.get_array("grid_X")
 Y = arraydata.get_array("grid_Y")
 try:
     Z = arraydata.get_array("STM")
-except:
+except KeyError:
     Z = arraydata.get_array("STM_q")
     Sx = arraydata.get_array("STM_sx")
     Sy = arraydata.get_array("STM_sy")

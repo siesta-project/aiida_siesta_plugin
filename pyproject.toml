@@ -22,18 +22,19 @@ classifiers = [
     'Operating System :: POSIX :: Linux',
     'Operating System :: MacOS :: MacOS X',
     'Programming Language :: Python',
-    'Programming Language :: Python :: 3.8',
-    'Programming Language :: Python :: 3.9',
     'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
 ]
 keywords = ['aiida', 'siesta', 'dft']
-requires-python = '>=3.8'
+requires-python = '>=3.10'
 dependencies = [
-    "aiida-core>=2.0.0,<3.0.0",
+    "aiida-core>=2.6.0,<3.0.0",
     "aiida-pseudo>=0.7.0",
     "ase~=3.18",
     "seekpath~=1.9,>=1.9.3",
-    "sisl",
+    "sisl>=0.15",
     "aiida-optimize>=0.5.0"
 ]
 
@@ -50,13 +51,13 @@ docs = [
     "sphinx-copybutton"
 
 ]
-dev = [
-    'pre-commit~=2.3',
-    'pylint==2.13.7',
-    'pylint-aiida~=0.1',
-    'pgtest~=1.3,>=1.3.1',
+tests = [
     'pytest>=6.0',
     'pytest-regressions~=2.2',
+]
+dev = [
+    'aiida-siesta[tests]',
+    'pre-commit>=3',
 ]
 
 [project.entry-points.'aiida.calculations']
@@ -119,42 +120,6 @@ ignore = [
     'D401'
 ]
 
-[tool.pylint.master]
-load-plugins = ['pylint_aiida']
-
-[tool.pylint.format]
-max-line-length = 120
-
-[tool.pylint.messages_control]
-disable = [
-    'bad-continuation',
-    'duplicate-code',
-    'import-outside-toplevel',
-    'too-many-arguments',
-    'inconsistent-return-statements',
-    'raise-missing-from'
-]
-
-[tool.pylint.basic]
-good-names = [
-    'i',
-    'j',
-    'x',
-    'y',
-    'z',
-    'l',
-    'm',
-    'n',
-    'k',
-    'v',
-    'Z'
-]
-
-[tool.pylint.design]
-max-locals = 25
-max-returns=10
-max-branches=20
-
 [tool.pytest.ini_options]
 minversion = '6.0'
 testpaths = [
@@ -166,6 +131,24 @@ filterwarnings = [
     'ignore::DeprecationWarning:sqlalchemy_utils:',
     'ignore::DeprecationWarning:reentry:',
     'ignore::DeprecationWarning:pkg_resources:',
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ['aiida_siesta/docs/tutorials']  # workshop material, kept as it was given
+
+[tool.ruff.lint]
+# Only checks here: the code is formatted by yapf, isort and flynt, and docstrings are checked by pydocstyle.
+select = [
+    'E4',  # imports
+    'E7',  # statements
+    'E9',  # syntax and I/O errors
+    'F',  # pyflakes
+    'PLE',  # pylint errors
+    'RUF100',  # unused `# noqa`
+]
+ignore = [
+    'E741',  # `l` is the angular momentum quantum number
 ]
 
 [tool.yapf]

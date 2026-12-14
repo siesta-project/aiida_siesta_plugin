@@ -119,7 +119,7 @@ class TKDict(MutableMapping):
         For each translated_key,
         it is stored as second entry of the self._storage[translated_key] tuple.
         """
-        return [self._storage[k][1] for k in self._storage]  #pylint: disable=consider-using-dict-items
+        return [self._storage[k][1] for k in self._storage]
 
     def keys(self):
         """
@@ -169,7 +169,7 @@ class TKDict(MutableMapping):
         #A KeyError here means the key is not defined
 
 
-class FDFDict(TKDict):  # pylint: disable=too-many-ancestors
+class FDFDict(TKDict):
     """
     FDFDict class represents data from .fdf-file.
 

@@ -1,14 +1,8 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
-from aiida.engine import ProcessHandlerReport
-from aiida_pseudo.groups.family.pseudo import PseudoPotentialFamily
 from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.calculations.siesta import SiestaCalculation
-from aiida_siesta.workflows.base import SiestaBaseWorkChain
 
 #from aiida_siesta.groups.pseudos import PsmlFamily
 
@@ -73,11 +67,11 @@ def test_validators(aiida_profile, generate_workchain_neb_base):
     Test SiestaBaseNEBWorkChain validator of the input port `starting_path`.
     """
     with pytest.raises(ValueError):
-        process = generate_workchain_neb_base(num_files=1, kinds=True)
+        generate_workchain_neb_base(num_files=1, kinds=True)
     with pytest.raises(ValueError):
-        process = generate_workchain_neb_base(num_files=2, kinds=True)
+        generate_workchain_neb_base(num_files=2, kinds=True)
     with pytest.raises(ValueError):
-        process = generate_workchain_neb_base(num_files=None, kinds=False)
+        generate_workchain_neb_base(num_files=None, kinds=False)
 
 def test_create_reference_structure_and_run(aiida_profile, generate_workchain_neb_base):
     """

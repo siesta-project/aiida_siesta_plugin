@@ -11,7 +11,7 @@ def clone_aiida_structure(structure):
     Need to check if it is a bug and origin!
     """
     truct = structure.clone()
-    truct._internal_kind_tags = {}  # pylint: disable=protected-access
+    truct._internal_kind_tags = {}
 
     return truct
 

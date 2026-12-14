@@ -49,7 +49,7 @@ class EpsilonWorkChain(SiestaBaseWorkChain):
         self.report(f'EpsilonWorkChain completed. epsilon={epsilon.value}')
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Get the input generator.
         """

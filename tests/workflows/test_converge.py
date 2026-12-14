@@ -1,12 +1,10 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
+from aiida.common import LinkType
 from aiida.engine import ExitCode
 from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.workflows.iterate import set_up_parameters_dict
 
 
 @pytest.fixture
@@ -54,17 +52,17 @@ def test_converged(aiida_profile, generate_workchain_converge):
     assert "target_values" in process.ctx
 
     proceed = process._should_proceed()
-    assert proceed == True
+    assert proceed
 
     process.ctx.target_values.append(10)
     process.ctx.target_values.append(11)
     process.ctx.last_step_processes = []
     proceed = process._should_proceed()
-    assert proceed == True
+    assert proceed
 
     process.ctx.target_values.append(11.001)
     proceed = process._should_proceed()
-    assert proceed == False
+    assert not proceed
 
 
 def test_analyze_process(aiida_profile, generate_workchain_converge,
@@ -84,7 +82,7 @@ def test_analyze_process(aiida_profile, generate_workchain_converge,
     basewc.set_exit_status(ExitCode(0).status)
     out_par = orm.Dict(dict={"E_KS":1111,"E_KS_units":"eV"})
     out_par.store()
-    out_par.add_incoming(basewc, link_type=LinkType.RETURN, link_label='output_parameters')
+    out_par.base.links.add_incoming(basewc, link_type=LinkType.RETURN, link_label='output_parameters')
 
     assert len(process.ctx.target_values) == 0
 
@@ -97,7 +95,7 @@ def test_analyze_process(aiida_profile, generate_workchain_converge,
     process.return_results()
 
     assert "converged" in process.outputs
-    assert process.outputs["converged"].value == False
+    assert not process.outputs["converged"].value
 
 @pytest.fixture
 def generate_workchain_seq_converger(generate_workchain, generate_structure, generate_psml_data):
@@ -138,9 +136,9 @@ def test_sequential(aiida_profile, generate_workchain_seq_converger, generate_wc
     out_conv.store()
     val_conv = orm.Float(1)
     val_conv.store()
-    out_par.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_parameters')
-    out_conv.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
-    val_conv.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_target_value')
+    out_par.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_parameters')
+    out_conv.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
+    val_conv.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_target_value')
 
     process.ctx.last_inputs = AttributeDict({})
 
@@ -149,8 +147,8 @@ def test_sequential(aiida_profile, generate_workchain_seq_converger, generate_wc
     assert process.ctx.already_converged == {"test_par_1":1111,"test_par_2":"eV"}
     assert process.ctx.last_target_value == val_conv
     assert "parameters" in process.ctx.last_inputs
-    assert "test_par_1" in process.ctx.last_inputs.parameters.attributes
-    assert process.ctx.last_inputs.parameters.attributes["test_par_2"] == "eV"
+    assert "test_par_1" in process.ctx.last_inputs.parameters.keys()
+    assert process.ctx.last_inputs.parameters["test_par_2"] == "eV"
 
 
 
@@ -174,7 +172,7 @@ def test_sequential_not_conv(aiida_profile, generate_workchain_seq_converger, ge
     convergerwc.set_exit_status(ExitCode(0).status)
     out_conv = orm.Bool(False)
     out_conv.store()
-    out_conv.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
+    out_conv.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
 
     process.ctx.last_inputs = AttributeDict({"parameters":{"yo":"yo"}})
 

@@ -6,7 +6,7 @@ File showcasing the submission of a SiestaBaseWorkChain using the protocol syste
 import sys
 
 from aiida.engine import submit
-from aiida.orm import Dict, Float, StructureData
+from aiida.orm import Float, StructureData
 
 from aiida_siesta.workflows.stm import SiestaSTMWorkChain
 

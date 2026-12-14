@@ -1,6 +1,6 @@
 output_parameters:
   global_time: 6.384
-  parser_info: AiiDA Siesta Parser V. 2.0.1.dev0
+  parser_info: AiiDA Siesta Parser V. 2.1.0
   timing_decomposition:
     compute_DM: 0.647
     nlefsm-1: 0.084

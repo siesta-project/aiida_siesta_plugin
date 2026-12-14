@@ -1,12 +1,7 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
-from aiida.engine import ExitCode
-from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.workflows.iterate import set_up_parameters_dict
 
 
 @pytest.fixture
@@ -70,4 +65,4 @@ def test_setup_next_step_smooth_run(aiida_profile, generate_workchain_iterate):
 
     assert len(process.ctx.used_values) == 2
     assert "structure" in process.ctx.last_inputs
-    assert "pao" in process.ctx.last_inputs["basis"].attributes
+    assert "pao" in process.ctx.last_inputs["basis"].keys()

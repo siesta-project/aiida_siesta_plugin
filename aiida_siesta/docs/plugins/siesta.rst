@@ -23,15 +23,15 @@ Inputs
 Some examples are referenced in the following list. They are located in the folder
 `aiida_siesta/examples/plugins/siesta`.
 
-* **code**, class :py:class:`Code <aiida.orm.Code>`, *Mandatory*
+* **code**, class :py:class:`AbstractCode <aiida.orm.AbstractCode>`, *Mandatory*
 
   A code object linked to a Siesta executable.
   If you setup the code ``Siesta4.0.1`` on machine ``kelvin`` following the `aiida guidelines`_,
   then the code is selected in this way::
 
         codename = 'Siesta4.0.1@kelvin'
-        from aiida.orm import Code
-        code = Code.get_from_string(codename)
+        from aiida.orm import load_code
+        code = load_code(codename)
 
 
 * **structure**, class :py:class:`StructureData <aiida.orm.StructureData>`, *Mandatory*
@@ -227,8 +227,8 @@ Some examples are referenced in the following list. They are located in the fold
 
   Alternatively, a pseudo for every atomic species can be set from a family of pseudopotentials::
 
-    from aiida.orm import Group
-    family = Group.get(label=FAM_NAME)
+    from aiida.orm import load_group
+    family = load_group(FAM_NAME)
     pseudos = family.get_pseudos(structure=s)
 
   where ``s`` is a `StructureData <aiida.orm.StructureData>` object and ``FAM_NAME`` is the name
@@ -556,9 +556,14 @@ In this case, calc is the calculation node and not the results dictionary.
    same syntax for the command ``submit``.
 
 A large set of examples covering some standard cases are in the folder
-`aiida_siesta/examples/plugins/siesta`. They can be run with::
+`aiida_siesta/examples/plugins/siesta`. They can be run, from that folder, with::
 
+        cd aiida_siesta/examples/plugins/siesta
         runaiida example_name.py {--send, --dont-send} code@computer
+
+The examples find their input files through paths relative to the script, and ``runaiida``
+(like ``verdi run``) passes the script only its file name: started from another folder,
+they stop with a ``FileNotFoundError``.
 
 The parameter ``--dont-send`` will activate the "dry run" option. In that case a test
 folder (`submit_test`) will be created, containing all the files that aiida

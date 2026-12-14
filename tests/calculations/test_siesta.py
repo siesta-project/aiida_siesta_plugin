@@ -1,6 +1,5 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
-import os.path as op
 
 from aiida import orm
 from aiida.common import datastructures
@@ -85,7 +84,7 @@ def test_base(aiida_profile, fixture_sandbox, generate_calc_job,
 #    fake_remote_path=os.path.join(basepath, 'fixtures', 'restart')
 #    fake_remote_folder = orm.RemoteData(computer=fixture_localhost, remote_path=fake_remote_path)
 #
-#    #remote_folder.add_incoming(node, link_type=LinkType.CREATE, link_label='remote_folder')
+#    #remote_folder.base.links.add_incoming(node, link_type=LinkType.CREATE, link_label='remote_folder')
 #    #remote_folder.store()
 #
 #    inputs = {
@@ -122,7 +121,6 @@ def test_validators(aiida_profile, fixture_sandbox, generate_calc_job,
     entry_point_name = 'siesta.siesta'
 
     psf = generate_psf_data('Si')
-    psml = generate_psml_data('Si')
 
     parameters = generate_param()
     kpoints = orm.KpointsData()
@@ -147,32 +145,32 @@ def test_validators(aiida_profile, fixture_sandbox, generate_calc_job,
     structure.append_atom(symbols=["Si","Al"],position=(1.0,2.0,0.0),weights=[0.5,0.5],name="w")
     inputs["structure"] = structure
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
     structure = generate_structure()
     inputs["structure"] = structure
 
     # Test the parameters validator
-    parameters.set_attribute('system-name',"whatever")
+    parameters.base.attributes.set('system-name',"whatever")
     inputs["parameters"] = parameters.clone()
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
-    parameters.delete_attribute('system-name')
-    parameters.set_attribute('pao-sp',"whatever")
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+    parameters.base.attributes.delete('system-name')
+    parameters.base.attributes.set('pao-sp',"whatever")
     inputs["parameters"] = parameters.clone()
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
-    parameters.delete_attribute('pao-sp')
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+    parameters.base.attributes.delete('pao-sp')
     inputs["parameters"] = parameters.clone()
 
     # Test the kpoints validator
     inputs["kpoints"] = kpoints
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
     inputs["kpoints"] = generate_kpoints_mesh(2)
 
     # Test missing pseudo
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     # The basis validator is checked in the test of test_floating_orbs.
     # The bandskpoints validator is tested in test_bandslines
@@ -337,52 +335,52 @@ def test_floating_orbs(aiida_profile, fixture_sandbox, generate_calc_job,
     basis["floating_sites"] = "www"
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     #fail because no dictionaries
     basis = generate_basis().get_dict()
     basis["floating_sites"] = ["ddd","www"]
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     #fail because missing name
     basis = generate_basis().get_dict()
     basis["floating_sites"] = [{"symbols":'Si',"position": ( 0.125, 0.125, 0.125)}]
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     #fail because missing symbols
     basis = generate_basis().get_dict()
     basis["floating_sites"] = [{"name":'SiDiff',"position": ( 0.125, 0.125, 0.125)}]
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     #fail because missing position
     basis = generate_basis().get_dict()
     basis["floating_sites"] = [{"name":'SiDiff',"symbols":'Si'}]
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     #fail because same name of a site in real structure
     basis = generate_basis().get_dict()
     basis["floating_sites"] = [{"name":'SiDiff',"symbols":'Si',"position": ( 0.125, 0.125, 0.125)}]
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     #fail because no pseudo:
     basis = generate_basis().get_dict()
     basis["floating_sites"] = [{"name":'Si_bond',"symbols":'Si',"position": ( 0.125, 0.125, 0.125)}]
     inputs['basis'] = orm.Dict(dict=basis)
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     inputs['pseudos']['Si_bond'] = psf
-    calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+    generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     with fixture_sandbox.open('aiida.fdf') as handle:
         input_written = handle.read()
@@ -400,7 +398,6 @@ def test_ions(aiida_profile, fixture_sandbox, generate_calc_job,
     entry_point_name = 'siesta.siesta'
 
     ion = generate_ion_data('Si')
-    psml = generate_psml_data('Si')
 
     inputs = {
         'code': fixture_code(entry_point_name),
@@ -422,11 +419,11 @@ def test_ions(aiida_profile, fixture_sandbox, generate_calc_job,
 
     # faile because missing ion for SiDiff
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     inputs["ions"]['SiDiff'] = ion
 
-    calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+    generate_calc_job(fixture_sandbox, entry_point_name, inputs)
 
     with fixture_sandbox.open('aiida.fdf') as handle:
         input_written = handle.read()

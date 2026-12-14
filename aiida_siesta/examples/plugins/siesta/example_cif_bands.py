@@ -3,7 +3,7 @@
 import sys
 
 from aiida.engine import submit
-from aiida.orm import Group, load_code
+from aiida.orm import load_code, load_group
 from aiida.plugins import DataFactory
 from aiida.tools import get_explicit_kpoints_path
 import ase.io
@@ -99,7 +99,7 @@ basis = Dict(basis_dict)
 
 #--------------------- Pseudopotentials ---------------------------------
 #
-family = Group.get(label='psf_family')
+family = load_group('psf_family')
 pseudos_dict = family.get_pseudos(structure=s)
 #-----------------------------------------------------------------------
 

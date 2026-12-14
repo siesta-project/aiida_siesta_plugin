@@ -4,7 +4,7 @@
 import sys
 
 from aiida.engine import submit
-from aiida.orm import load_code
+from aiida.orm import load_code, load_group
 from aiida.plugins import DataFactory
 
 from aiida_siesta.calculations.siesta import SiestaCalculation
@@ -140,7 +140,7 @@ basis = Dict(basis_dict)
 #
 # FIXME: The family name is hardwired
 #
-family = Group.get(label='psf_family')
+family = load_group('psf_family')
 pseudos_dict = family.get_pseudos(structure=s)
 #-----------------------------------------------------------------------
 

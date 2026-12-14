@@ -55,7 +55,7 @@ def write_xyz_file_from_structure(struct, filename, labels=True):
     """
     From a StructureData, returns an xyz file located in `filename` absolute path.
     """
-    xyz_tuple = struct._prepare_xyz()  #pylint: disable=protected-access
+    xyz_tuple = struct._prepare_xyz()
 
     if labels:
         # We add the labels

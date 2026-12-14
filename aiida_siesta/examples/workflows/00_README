@@ -1,7 +1,7 @@
 In this folder we collect few scripts to show how to run workchains.
 Users should take these scripts as templates and adapt them to their own case.
 
-All the scripts can be run through:
+All the scripts can be run, from this folder (see ../00_README), through:
 
 	runaiida script.py code@computer {stmcode@computer}
 

@@ -10,7 +10,7 @@ import sys
 from aiida.common.exceptions import NotExistent
 #AiiDA classes and functions
 from aiida.engine import submit
-from aiida.orm import Dict, FolderData, KpointsData, List, SinglefileData, StructureData, load_code
+from aiida.orm import Dict, FolderData, List, SinglefileData, StructureData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
 from aiida_siesta.calculations.siesta import SiestaCalculation

@@ -4,7 +4,7 @@ Workchain to run siesta and then plstm, obtaining the STM image.
 """
 from aiida.common import AttributeDict
 from aiida.engine import ToContext, WorkChain, calcfunction
-from aiida.orm import ArrayData, Code, Dict, Float, Str, StructureData
+from aiida.orm import AbstractCode, ArrayData, Dict, Float, Str, StructureData
 
 from aiida_siesta.calculations.stm import STMCalculation
 from aiida_siesta.utils.tkdict import FDFDict
@@ -66,10 +66,10 @@ class SiestaSTMWorkChain(WorkChain):
         super().define(spec)
         spec.expose_inputs(SiestaBaseWorkChain, exclude=('metadata',))
         #Temporary fix to issue #135 plumpy
-        #spec.inputs._ports['pseudos'].dynamic = True  #pylint: disable=protected-access
+        #spec.inputs._ports['pseudos'].dynamic = True
         spec.input('emin', valid_type=Float, help='Lower boundary energy (in eV respect to Ef) for LDOS calculation')
         spec.input('emax', valid_type=Float, help='Higher boundary energy (in eV respect to Ef) for LDOS calculation')
-        spec.input('stm_code', valid_type=Code, help='STM plstm code')
+        spec.input('stm_code', valid_type=AbstractCode, help='STM plstm code')
         spec.input('stm_options', valid_type=Dict, required=False, help='STM plstm code resources and options')
         spec.input('stm_mode', valid_type=Str, help='Allowed values are "constant-height" or "constant-current"')
         spec.input('stm_value', valid_type=Float, help='Value of height in Ang or value of current in e/bohr**3')
@@ -90,7 +90,7 @@ class SiestaSTMWorkChain(WorkChain):
         spec.exit_code(201, 'ERROR_LDOS_WC', message='The SiestaBaseWorkChain to obtain the .LDOS file failed')
         spec.exit_code(202, 'ERROR_STM_PLUGIN', message='The STM post-process failed')
 
-    def checks(self):  # noqa: MC0001  - is mccabe too complex funct -
+    def checks(self):
         """
         Checks on inputs and definition of few variables useful in the next steps.
         """
@@ -278,7 +278,7 @@ class SiestaSTMWorkChain(WorkChain):
                 self.report(f'Launching STMCalculation<{future.pk}> in {spinmod} spin mode')
                 calcs[spinmod] = future
             return ToContext(**calcs)
-        if self.ctx.spinstm == "collinear":  #pylint: disable=no-else-return
+        if self.ctx.spinstm == "collinear":
             stm_inputs['spin_option'] = Str("s")
             running = self.submit(STMCalculation, **stm_inputs)
             self.report(f'Launching STMCalculation<{running.pk}> in s spin mode')
@@ -311,7 +311,7 @@ class SiestaSTMWorkChain(WorkChain):
             stm_array = stm_plot_calc.outputs.stm_array
             self.out('stm_array', stm_array)
 
-        if self.ctx.workchain_base.outputs.output_parameters.attributes["variable_geometry"]:
+        if self.ctx.workchain_base.outputs.output_parameters["variable_geometry"]:
             output_structure = self.ctx.siesta_ldos.outputs.output_structure
             ##CAREFULL, if strip relax options ,this must be modified
             self.out('output_structure', output_structure)
@@ -320,7 +320,7 @@ class SiestaSTMWorkChain(WorkChain):
         return ExitCode(0)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Get the input generator.
         """

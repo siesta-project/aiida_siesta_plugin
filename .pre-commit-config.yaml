@@ -1,9 +1,8 @@
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: 'v4.2.0'
+    rev: 'v6.0.0'
     hooks:
     -   id: end-of-file-fixer
-    -   id: fix-encoding-pragma
     -   id: mixed-line-ending
     -   id: trailing-whitespace
         exclude: &exclude_files >
@@ -14,13 +13,18 @@ repos:
             )$
 
 
+-   repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 'v0.17.7'
+    hooks:
+    -   id: ruff-check
+
 -   repo: https://github.com/ikamensh/flynt/
-    rev: '0.76'
+    rev: '1.0.6'
     hooks:
     -   id: flynt
 
 -   repo: https://github.com/pycqa/isort
-    rev: '5.10.1'
+    rev: '9.0.2'
     hooks:
     -   id: isort
 
@@ -35,17 +39,8 @@ repos:
         exclude: *exclude_files
 
 -   repo: https://github.com/PyCQA/pydocstyle
-    rev: '6.1.1'
+    rev: '6.3.0'
     hooks:
     -   id: pydocstyle
         additional_dependencies: ['toml']
-        exclude: *exclude_files
-
--   repo: local
-    hooks:
-    -   id: pylint
-        name: pylint
-        entry: pylint
-        types: [python]
-        language: system
         exclude: *exclude_files

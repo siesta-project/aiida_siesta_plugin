@@ -29,7 +29,7 @@ def validate_ps_fam(value, _):
     """
     if value:
         try:
-            orm.Group.get(label=value.value)
+            orm.Group.collection.get(label=value.value)
         except NotExistent:
             return f"{value.value} does not correspond to any known pseudo family."
 
@@ -69,7 +69,7 @@ def validate_inputs(value, _):
                 return "You cannot specify both `pseudos` and `pseudo_family`"
 
         if 'pseudo_family' in value:
-            group = orm.Group.get(label=value['pseudo_family'].value)
+            group = orm.Group.collection.get(label=value['pseudo_family'].value)
             try:
                 group.get_pseudos(structure=structure)
             except ValueError:
@@ -144,7 +144,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         if "pseudo_family" in self.inputs:
             fam_name = self.inputs.pseudo_family.value
-            group = orm.Group.get(label=fam_name)
+            group = orm.Group.collection.get(label=fam_name)
             if 'basis' in self.inputs:
                 temp_structure = internal_structure(structure, self.inputs.basis.get_dict())
                 self.ctx.inputs['pseudos'] = group.get_pseudos(structure=temp_structure)
@@ -162,10 +162,10 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         """
         if "ion_files" in self.spec().outputs:
             node = self.ctx.children[self.ctx.iteration - 1]
-            if "ion_files" in node.get_outgoing().nested():
-                self.out("ion_files", node.get_outgoing().nested()["ion_files"])
+            if "ion_files" in node.base.links.get_outgoing().nested():
+                self.out("ion_files", node.base.links.get_outgoing().nested()["ion_files"])
 
-    @process_handler(priority=70, exit_codes=_proc_exit_cod.GEOM_NOT_CONV)  #pylint: disable = no-member
+    @process_handler(priority=70, exit_codes=_proc_exit_cod.GEOM_NOT_CONV)
     def handle_error_geom_not_conv(self, node):
         """
         Geometry convergence was not reached.We need to restart from the previous calculation.
@@ -174,7 +174,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         self.report(f'SiestaCalculation<{node.pk}> did not reach geometry convergence')
 
         # We need to take care of passing the output geometry of old_calc to the new calculation.
-        if node.outputs.output_parameters.attributes["variable_geometry"]:
+        if node.outputs.output_parameters["variable_geometry"]:
             self.ctx.inputs['structure'] = node.outputs.output_structure
 
         # The presence of `parent_calc_folder` triggers the real restart, so we add it.
@@ -182,7 +182,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
-    @process_handler(priority=80, exit_codes=_proc_exit_cod.SCF_NOT_CONV)  #pylint: disable = no-member
+    @process_handler(priority=80, exit_codes=_proc_exit_cod.SCF_NOT_CONV)
     def handle_error_scf_not_conv(self, node):
         """
         SCF convergence was not reached.
@@ -193,7 +193,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         self.report(f'SiestaCalculation<{node.pk}> did not achieve scf convergence.')
 
         # We need to take care of passing the output geometry of old_calc to the new calculation.
-        if node.outputs.output_parameters.attributes["variable_geometry"]:
+        if node.outputs.output_parameters["variable_geometry"]:
             self.ctx.inputs['structure'] = node.outputs.output_structure
 
         # The presence of `parent_calc_folder` triggers the real restart, so we add it.
@@ -203,7 +203,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
-    @process_handler(priority=90, exit_codes=_proc_exit_cod.SPLIT_NORM)  #pylint: disable = no-member
+    @process_handler(priority=90, exit_codes=_proc_exit_cod.SPLIT_NORM)
     def handle_error_split_norm(self, node):
         """
         The split_norm parameter was too small.
@@ -216,7 +216,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         self.report(f'SiestaCalculation<{node.pk}> crashed with split_norm issue.')
 
         #Retrive the minimum split norm from the logs of failed calc.
-        logs = orm.Log.objects.get_logs_for(node)
+        logs = orm.Log.collection.get_logs_for(node)
         for log in logs:
             if "Error in split_norm option" in log.message:
                 mylog = log.message.split()
@@ -245,8 +245,8 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
-    @process_handler(priority=89, exit_codes=_proc_exit_cod.BASIS_POLARIZ)  #pylint: disable = no-member
-    def handle_error_basis_pol(self, node):  #pylint: disable = unused-argument
+    @process_handler(priority=89, exit_codes=_proc_exit_cod.BASIS_POLARIZ)
+    def handle_error_basis_pol(self, node):
         """
         Problem in generating plarized orbitals.
 
@@ -255,9 +255,8 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         """
         return ProcessHandlerReport(True, self.exit_codes.ERROR_BASIS_POL)
 
-    #pylint: disable = no-member
     @process_handler(priority=60, exit_codes=[_proc_exit_cod.BANDS_PARSE_FAIL, _proc_exit_cod.BANDS_FILE_NOT_PRODUCED])
-    def handle_error_bands(self, node):  #pylint: disable = unused-argument
+    def handle_error_bands(self, node):
         """
         Error on bands.
 
@@ -269,13 +268,13 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         """
         for name in node.outputs:
             if name != "retrieved":
-                output = node.get_outgoing(link_label_filter=name).one().node
+                output = node.base.links.get_outgoing(link_label_filter=name).one().node
                 self.out(name, output)
 
         return ProcessHandlerReport(True, self.exit_codes.ERROR_BANDS_PARSING)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Get the input generator.
         """

@@ -5,11 +5,11 @@ import os.path as op
 import sys
 
 from aiida.engine import submit
-from aiida.orm import load_code
+from aiida.orm import Float, Str, load_code
 from aiida.plugins import DataFactory
+import ase.atoms
 import numpy as np
 
-from aiida_siesta.calculations.siesta import SiestaCalculation
 from aiida_siesta.workflows.stm import SiestaSTMWorkChain
 
 # This is an example for the submission of the STM WorkChain
@@ -63,8 +63,6 @@ struct_params = {'numbers': np.array([24, 24, 24]),
         [-2.88905000e+00,  5.00398139e+00,  3.53806584e-16],
         [ 0.00000000e+00,  0.00000000e+00,  2.17943981e+01]]),
  'pbc': np.array([ True,  True,  True])}
-
-import ase.atoms
 
 truct = ase.atoms.Atoms().fromdict(struct_params)
 

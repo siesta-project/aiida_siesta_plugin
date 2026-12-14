@@ -73,7 +73,7 @@ class IonData(SinglefileData):
 
         return source
 
-    def set_file(self, source, filename=None):  #pylint: disable=arguments-differ,arguments-renamed
+    def set_file(self, source, filename=None):
         """
         Set the file into the class.
 
@@ -90,18 +90,18 @@ class IonData(SinglefileData):
         source = self._prepare_source(source)
         source.seek(0)
         # Set the md5 attribute
-        self.set_attribute('md5', md5_from_filelike(source))
+        self.base.attributes.set('md5', md5_from_filelike(source))
         source.seek(0)
         # Set other attributes extracted reading the source
         parsed_data = parse_ion(source)
         source.seek(0)
-        self.set_attribute('element', parsed_data["element"])
-        self.set_attribute('name', parsed_data["name"])
-        self.set_attribute('atomic_number', parsed_data["atomic_number"])
+        self.base.attributes.set('element', parsed_data["element"])
+        self.base.attributes.set('name', parsed_data["name"])
+        self.base.attributes.set('atomic_number', parsed_data["atomic_number"])
         if parsed_data["mass"] is not None:
-            self.set_attribute('mass', parsed_data["mass"])
+            self.base.attributes.set('mass', parsed_data["mass"])
 
-    def store(self, **kwargs):  # pylint: disable=arguments-differ
+    def store(self, **kwargs):
         """
         Store the node after some checks.
 
@@ -207,37 +207,37 @@ class IonData(SinglefileData):
         """
         Return the element.
         """
-        return self.get_attribute('element', None)
+        return self.base.attributes.get('element', None)
 
     @property
     def name(self):
         """
         Return the name.
         """
-        return self.get_attribute('name', None)
+        return self.base.attributes.get('name', None)
 
     @property
     def mass(self):
         """
         Return the mass.
         """
-        return self.get_attribute('mass', None)
+        return self.base.attributes.get('mass', None)
 
     @property
     def atomic_number(self):
         """
         Return the atomic number.
         """
-        return self.get_attribute('atomic_number', None)
+        return self.base.attributes.get('atomic_number', None)
 
     @property
     def md5(self):
         """
         Return the md5.
         """
-        return self.get_attribute('md5', None)
+        return self.base.attributes.get('md5', None)
 
-    def get_content_ascii_format(self):  #pylint: disable=too-many-statements,too-many-branches,too-many-locals
+    def get_content_ascii_format(self):
         """
         From the content, write the old format (ascii) .ion file.
 
@@ -334,22 +334,26 @@ class IonData(SinglefileData):
         """
         Use sisl to read the file and return the orbitals.
         """
-        import os
+        import tempfile
 
         import sisl
 
         from aiida_siesta.data.atomic_orbitals import SislAtomicOrbital
 
-        tmp_file = open("tmp.ion.xml", "w", encoding='utf8')  #pylint: disable=consider-using-with
-        tmp_file.write(self.get_content())
-        tmp_file.close()
-        sile = sisl.get_sile("tmp.ion.xml")
-        sisl_atom = sile.read_basis()
+        # sisl reads from a path and picks the reader from the `.ion.xml` extension. Use a private
+        # directory, not the current one, which may be read-only or shared with other processes.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ion_path = pathlib.Path(tmpdir) / "basis.ion.xml"
+            ion_path.write_text(self.get_content(), encoding='utf8')
+            sisl_atom = sisl.get_sile(str(ion_path)).read_basis()
+
         listorb = []
         for orb in sisl_atom.orbitals:
-            atorb = SislAtomicOrbital(orb.name(), (orb.orb.__getstate__()["r"], orb.orb.__getstate__()["f"]), q0=orb.q0)
+            # Pass the cutoff radius read from the file: if it is omitted, sisl estimates it from the tail of
+            # the tabulated radial function, which gives a smaller radius than the one SIESTA used.
+            radial = orb.orb.__getstate__()
+            atorb = SislAtomicOrbital(orb.name(), (radial["r"], radial["f"]), q0=orb.q0, R=orb.R)
             listorb.append(atorb)
-        os.remove("tmp.ion.xml")
 
         return listorb
 

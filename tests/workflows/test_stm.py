@@ -106,10 +106,10 @@ def test_runldos_errorldos(aiida_profile, generate_workchain_stm, generate_psml_
     #It is different respect to a CalcJob, nodes has to be stored before and link is "RETURN"
     remote_folder = orm.RemoteData(computer=fixture_localhost, remote_path='/tmp')
     remote_folder.store()
-    remote_folder.add_incoming(first_basewc, link_type=LinkType.RETURN, link_label='remote_folder')
+    remote_folder.base.links.add_incoming(first_basewc, link_type=LinkType.RETURN, link_label='remote_folder')
     out_par = orm.Dict(dict={"E_Fermi":-1})
     out_par.store()
-    out_par.add_incoming(first_basewc, link_type=LinkType.RETURN, link_label='output_parameters')
+    out_par.base.links.add_incoming(first_basewc, link_type=LinkType.RETURN, link_label='output_parameters')
     process.ctx.workchain_base = first_basewc
 
     process.run_siesta_with_ldos()
@@ -137,7 +137,7 @@ def test_runstm_failstm(aiida_profile, generate_workchain_stm, generate_wc_job_n
     #Now is_finished_ok, but need to set outputs
     remote_folder = orm.RemoteData(computer=fixture_localhost, remote_path='/tmp')
     remote_folder.store()
-    remote_folder.add_incoming(ldos_basewc, link_type=LinkType.RETURN, link_label='remote_folder')
+    remote_folder.base.links.add_incoming(ldos_basewc, link_type=LinkType.RETURN, link_label='remote_folder')
     process.ctx.siesta_ldos = ldos_basewc
 
     process.run_stm()
@@ -175,14 +175,14 @@ def test_outputs(aiida_profile, generate_workchain_stm, generate_wc_job_node,
     stm_node.set_process_state(ProcessState.FINISHED)
     stm_node.set_exit_status(ExitCode(0).status)
     stm_array = orm.ArrayData()
-    stm_array.add_incoming(stm_node, link_type=LinkType.CREATE, link_label='stm_array')
+    stm_array.base.links.add_incoming(stm_node, link_type=LinkType.CREATE, link_label='stm_array')
     stm_array.store()
     process.ctx.stm_calc = stm_node
 
     first_basewc = generate_wc_job_node("siesta.base", fixture_localhost)
     out_par = orm.Dict(dict={"variable_geometry":False})
     out_par.store()
-    out_par.add_incoming(first_basewc, link_type=LinkType.RETURN, link_label='output_parameters')
+    out_par.base.links.add_incoming(first_basewc, link_type=LinkType.RETURN, link_label='output_parameters')
     process.ctx.workchain_base = first_basewc
 
     result = process.run_results()

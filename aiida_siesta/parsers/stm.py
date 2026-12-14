@@ -6,6 +6,8 @@ from aiida.common import exceptions
 from aiida.orm import Dict
 from aiida.parsers import Parser
 
+from aiida_siesta import __version__
+
 # See the LICENSE.txt and AUTHORS.txt files.
 
 
@@ -14,7 +16,7 @@ class STMParser(Parser):
     Parser for the output of the "plstm" program in the Siesta distribution.
     """
 
-    _version = "2.0.1.dev0"
+    _version = __version__
 
     def parse(self, **kwargs):
         """
@@ -122,13 +124,14 @@ def get_stm_data(plot_contents):
 
     # I am not sure about the mechanics of groupby,
     # so repeat
-    xx = []  #pylint: disable=invalid-name
-    yy = []  #pylint: disable=invalid-name
-    zz = []  #pylint: disable=invalid-name
-    #
+    xx = []
+    yy = []
+    zz = []
+
     # Function to separate the blocks
-    h = lambda x: len(x) == 0  #pylint: disable=invalid-name
-    #
+    def h(x):
+        return len(x) == 0
+
     for k, v in groupby(data, h):
         if not k:
             xx.append([i[0] for i in v])

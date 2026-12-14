@@ -11,7 +11,7 @@ from aiida.orm import Dict
 from aiida.parsers import Parser
 import numpy as np
 
-# pylint: disable=protected-access
+from aiida_siesta import __version__
 
 # See the LICENSE.txt and AUTHORS.txt files.
 
@@ -36,7 +36,7 @@ def get_timing_info(output_folder, json_name):
     with output_folder.base.repository.open(json_name, mode='rb') as handle:
         try:
             data = json.load(handle)
-        except:  # pylint: disable=bare-except
+        except ValueError:  # also JSONDecodeError and UnicodeDecodeError
             # The JSON file is not parseable...emit message
             return global_time, timing_decomp
 
@@ -113,13 +113,10 @@ def is_polarization_problem(output_folder, out_name):
     """
     Check the presence of polarization errors.
     """
-    with output_folder.base.repository.open(out_name, mode='rb') as handle:
-        print(handle)
-        lines = handle.read().split('\n')
-
-    for line in lines:
-        if "POLARIZATION: Iteration to find the polarization" in line:
-            return True
+    with output_folder.base.repository.open(out_name, mode='r') as handle:
+        for line in handle:
+            if "POLARIZATION: Iteration to find the polarization" in line:
+                return True
 
     return False
 
@@ -130,22 +127,15 @@ def get_min_split(output_folder, out_name):
 
     If present, extract the minimum split_norm parameter. If not, return None.
     """
-    with output_folder.base.repository.open(out_name, mode='rb') as handle:
-        lines = handle.read().split('\n')
+    # SIESTA writes, before dying with "See manual for new split options":
+    # "WARNING: Minimum split_norm parameter:  0.12345. Will not be able to generate ..."
+    with output_folder.base.repository.open(out_name, mode='r') as handle:
+        for line in handle:
+            if "Minimum split_norm parameter:" in line:
+                value = line.split("parameter:")[1].split()[0]
+                return float(value.rstrip("."))
 
-    min_split_norm = None
-    split_norm_error = False
-
-    for line in lines:
-        if "split_norm" in line:
-            split_norm_error = True
-            words = line.split()
-
-    if split_norm_error is not None:
-        min_sp = words[4]
-        min_split_norm = float(min_sp[:-1])
-
-    return min_split_norm
+    return None
 
 
 def get_parsed_xml_doc(output_folder, xml_name):
@@ -177,7 +167,6 @@ def get_dict_from_xml_doc(xmldoc):
     yes and that can be used for restart.
     """
     # List of scalar values from CML to be transferred to AiiDA
-    #pylint: disable=invalid-name
     standard_output_list = ['siesta:FreeE', 'siesta:E_KS', 'siesta:Ebs', 'siesta:E_Fermi', 'siesta:stot']
 
     # Scalar items
@@ -368,7 +357,7 @@ def get_last_structure_backup(retrieved_temporary_folder, input_structure, xv_na
     xv_file = join(retrieved_temporary_folder, xv_name)
     try:
         geom = sisl.get_sile(xv_file).read_geometry()
-    except Exception:  # pylint: disable=broad-except
+    except Exception:
         # Missing or unreadable file: sisl raises different exceptions depending on the problem.
         return False, input_structure
 
@@ -424,8 +413,8 @@ def get_final_forces_and_stress(xmldoc):
                     # using info on rows and columns in CML file
                     rows = int(mat.attributes['rows'].value)
                     cols = int(mat.attributes['columns'].value)
-                    f = mat.childNodes[0].data.split()  #pylint: disable=invalid-name
-                    f = [float(x) for x in f]  #pylint: disable=invalid-name
+                    f = mat.childNodes[0].data.split()
+                    f = [float(x) for x in f]
                     forces = [f[rows * i:rows * (i + 1)] for i in range(cols)]
 
                 if prop.attributes['dictRef'].value == 'siesta:stress':
@@ -434,8 +423,8 @@ def get_final_forces_and_stress(xmldoc):
                     # using info on rows and columns in CML file
                     rows = int(mat.attributes['rows'].value)
                     cols = int(mat.attributes['columns'].value)
-                    s = mat.childNodes[0].data.split()  #pylint: disable=invalid-name
-                    s = [float(x) for x in s]  #pylint: disable=invalid-name
+                    s = mat.childNodes[0].data.split()
+                    s = [float(x) for x in s]
                     stress = [s[rows * i:rows * (i + 1)] for i in range(cols)]
 
     return forces, stress
@@ -451,9 +440,9 @@ class SiestaParser(Parser):
     Parser for the output of Siesta.
     """
 
-    _version = '2.0.1.dev0'
+    _version = __version__
 
-    def parse(self, **kwargs):  # pylint: disable=too-many-locals,too-many-branches,too-many-statements,too-many-return-statements
+    def parse(self, **kwargs):
         """
         Receives in input a dictionary of retrieved nodes. Does all the logic here.
         """
@@ -583,7 +572,7 @@ class SiestaParser(Parser):
         #Attempt to parse the ion files. Files ".ion.xml" are not produced by siesta if ions file are used
         #in input (`user-basis = T`). This explains the first "if" statement. The SiestaCal input is called
         #`ions__El` (El is the element label) therefore we look for the str "ions" in any of the inputs name.
-        if not any(("ions" in inp for inp in self.node.inputs)):  #pylint: disable=too-many-nested-blocks
+        if not any(("ions" in inp for inp in self.node.inputs)):
             from aiida_siesta.data.ion import IonData
             ions = {}
             #Ions from the structure

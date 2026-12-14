@@ -5,8 +5,6 @@ Collects all the input generators.
 
 from .generator_absclass import InputGenerator
 
-# pylint: disable=arguments-renamed
-
 
 class SiestaCalculationInputGenerator(InputGenerator):
     """
@@ -94,7 +92,6 @@ class SiestaCalculationInputGenerator(InputGenerator):
         except KeyError:
             raise ValueError(f"Wrong spin type: no spin with name {key} implemented")
 
-    #pylint: disable=too-many-statements,too-many-locals,arguments-differ
     def get_inputs_dict(
         self, structure, calc_engines, protocol, bands_path_generator=None, relaxation_type=None, spin=None
     ):
@@ -196,7 +193,6 @@ class SiestaCalculationInputGenerator(InputGenerator):
 
         return inputs
 
-    # pylint: disable=arguments-differ
     def get_filled_builder(
         self, structure, calc_engines, protocol, bands_path_generator=None, relaxation_type=None, spin=None
     ):
@@ -336,13 +332,12 @@ class StmWorkChainInputGenerator(BaseWorkChainInputGenerator):
         except KeyError:
             raise ValueError(f"Wrong stm mode: no stm_mode with name {key} implemented")
 
-    def get_stm_value_info(self):  # pylint: disable=no-self-use
+    def get_stm_value_info(self):
         """
         Return info on the convemtions for the stm value.
         """
         return "Value of height in Ang or value of current in e/bohr**3 (float)"
 
-    # pylint: disable=arguments-differ
     def get_inputs_dict(
         self,
         structure,
@@ -389,7 +384,6 @@ class StmWorkChainInputGenerator(BaseWorkChainInputGenerator):
 
         return siesta_in
 
-    # pylint: disable=arguments-differ
     def get_filled_builder(
         self,
         structure,
