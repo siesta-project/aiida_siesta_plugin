@@ -357,10 +357,7 @@ def get_last_structure_backup(retrieved_temporary_folder, input_structure, xv_na
     """
     from os.path import join
 
-    from aiida.plugins import DataFactory
     import sisl
-
-    StructureData = DataFactory('structure')
 
     xv_file = join(retrieved_temporary_folder, xv_name)
     try:
@@ -374,8 +371,16 @@ def get_last_structure_backup(retrieved_temporary_folder, input_structure, xv_na
     idx_real[0:number_of_real_atoms] = True
     geom_real = geom.sub(idx_real)
 
-    new_structure = StructureData(ase=geom_real.to.ase())
-    new_structure.pbc = input_structure.pbc
+    # As in `get_last_structure`: clone the input structure and reset cell and positions, so that kind
+    # names, masses and other site information of the input are kept (sisl returns Ang).
+    from aiida.orm.nodes.data.structure import Site
+    new_structure = input_structure.clone()
+    new_structure.reset_cell(geom_real.cell.tolist())
+    new_structure.clear_sites()
+    for indx in range(number_of_real_atoms):
+        new_site = Site(site=input_structure.sites[indx])
+        new_site.position = geom_real.xyz[indx].tolist()
+        new_structure.append_site(new_site)
 
     return True, new_structure
 

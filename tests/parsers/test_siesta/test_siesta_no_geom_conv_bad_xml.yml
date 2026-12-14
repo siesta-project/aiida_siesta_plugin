@@ -29,8 +29,14 @@ output_structure:
     - 0.0
     - 2.7149999998100434
   kinds:
-  - mass: 28.085
+  - mass: 28.0855
     name: Si
+    symbols:
+    - Si
+    weights:
+    - 1.0
+  - mass: 28.0855
+    name: SiDiff
     symbols:
     - Si
     weights:
@@ -44,7 +50,7 @@ output_structure:
     - -0.00022937979972406888
     - -4.440008470360531e-05
     - -7.860980385685155e-05
-  - kind_name: Si
+  - kind_name: SiDiff
     position:
     - 1.35895450009115
     - 1.3579461899581793
