@@ -16,6 +16,13 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   are now written in sorted key order, as the main parameters already were. Before, their
   order depended on the AiiDA storage backend.
 
+### Fixes
+- `IonData.get_orbitals` (and therefore `PaoManager.set_from_ion` and the basis-optimization
+  tools) works again with current sisl, which renamed `AtomicOrbital.Z` to `zeta`.
+- `IonData.get_orbitals` now keeps the cutoff radii stored in the ion file. Before, sisl
+  re-estimated them from the tail of the radial functions, which gave radii up to a few
+  percent smaller (e.g. 3.999 instead of 4.053 Ang for the Si 3d polarization orbital).
+
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
 - Tests use the `aiida.tools.pytest_fixtures` fixtures and no longer need PostgreSQL or RabbitMQ.

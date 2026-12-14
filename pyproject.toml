@@ -34,7 +34,7 @@ dependencies = [
     "aiida-pseudo>=0.7.0",
     "ase~=3.18",
     "seekpath~=1.9,>=1.9.3",
-    "sisl",
+    "sisl>=0.15",
     "aiida-optimize>=0.5.0"
 ]
 

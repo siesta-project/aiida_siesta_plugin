@@ -347,7 +347,10 @@ class IonData(SinglefileData):
         sisl_atom = sile.read_basis()
         listorb = []
         for orb in sisl_atom.orbitals:
-            atorb = SislAtomicOrbital(orb.name(), (orb.orb.__getstate__()["r"], orb.orb.__getstate__()["f"]), q0=orb.q0)
+            # Pass the cutoff radius read from the file: if it is omitted, sisl estimates it from the tail of
+            # the tabulated radial function, which gives a smaller radius than the one SIESTA used.
+            radial = orb.orb.__getstate__()
+            atorb = SislAtomicOrbital(orb.name(), (radial["r"], radial["f"]), q0=orb.q0, R=orb.R)
             listorb.append(atorb)
         os.remove("tmp.ion.xml")
 

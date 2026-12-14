@@ -40,7 +40,7 @@ class SislAtomicOrbital(AtomicOrbital):
         orbital_dict["n"] = self.n
         orbital_dict["l"] = self.l
         orbital_dict["m"] = self.m
-        orbital_dict["Z"] = self.Z
+        orbital_dict["Z"] = self.zeta  # sisl>=0.15 calls the zeta index `zeta` (was `Z`)
         orbital_dict["P"] = self.P
         orbital_dict["R"] = self.R
         orbital_dict["q0"] = self.q0
