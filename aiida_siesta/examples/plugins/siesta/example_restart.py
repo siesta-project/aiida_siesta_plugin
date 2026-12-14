@@ -42,7 +42,7 @@ except:
 try:
     g=load_node(pk)
     if (g.process_class == SiestaCalculation):
-        print(("Restarting calculation {}").format(pk))
+        print(f"Restarting calculation {pk}")
     else:
         raise
 except:

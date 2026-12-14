@@ -26,6 +26,10 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
 - Tests use the `aiida.tools.pytest_fixtures` fixtures and no longer need PostgreSQL or RabbitMQ.
+- New CI workflow: tests on Python 3.10-3.13 with the latest dependencies, plus one job with the
+  oldest supported aiida-core (2.6), and a weekly scheduled run. The nightly build is removed.
+- New `tests` optional dependency group; `dev` includes it plus `pre-commit`.
+- pre-commit hooks updated to current versions; the pylint hook is removed for now.
 
 
 ## v2.0.0
