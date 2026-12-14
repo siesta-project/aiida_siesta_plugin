@@ -12,8 +12,14 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - Added a flag in the `lua` input namespace to control whether `MD.TypeOfRun` is set to Lua.
 - The `code` inputs of `SiestaCalculation` and `STMCalculation`, and `stm_code` of `SiestaSTMWorkChain`,
   accept any AiiDA code (`AbstractCode`: installed, portable or containerized), not only the legacy `Code`.
+- The parser returns exit codes instead of raising exceptions when the output files cannot be parsed:
+  455 (`XML_PARSE_FAIL`) and 456 (`OUT_PARSE_FAIL`). These and 350 (`UNEXPECTED_TERMINATION`) mark the
+  calculation as invalid for caching. If the XML file is corrupted, the final structure is read from the
+  `.XV` file, which is now retrieved as a temporary file (#132, A. Kole).
 
 ### Changes
+- Calculations without a `parent_calc_folder` now write `DM.UseSaveDM F` explicitly: SIESTA 5 reads a
+  saved density matrix by default, which could pick up a stale `.DM` file (#131, A. Kole).
 - The basis-set and optical sections of the fdf input file and the Lua `config.lua` file
   are now written in sorted key order, as the main parameters already were. Before, their
   order depended on the AiiDA storage backend.

@@ -348,7 +348,7 @@ def test_siesta_no_geom_conv_bad_xml(aiida_profile, fixture_localhost, generate_
     assert calcfunction.exception is None
     assert not calcfunction.is_finished_ok
     assert calcfunction.exit_message == 'Calculation did not reach geometry convergence!'
-    logs = orm.Log.objects.get_logs_for(node)
+    logs = orm.Log.collection.get_logs_for(node)
     for log in logs:
         if "GEOM_NOT_CONV" in log.message:
             mylog=log
@@ -357,7 +357,7 @@ def test_siesta_no_geom_conv_bad_xml(aiida_profile, fixture_localhost, generate_
     assert 'output_structure' in results
 
     data_regression.check({
-        'output_structure': results['output_structure'].attributes,
+        'output_structure': results['output_structure'].base.attributes.all,
         'output_parameters': results['output_parameters'].get_dict()
         })
 
