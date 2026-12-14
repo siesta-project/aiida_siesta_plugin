@@ -32,6 +32,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   `node.base.attributes`) instead of APIs deprecated in aiida-core 2.x, and `aiida-pseudo install family`
   instead of the removed `verdi data psf uploadfamily`. `example_psf_family.py` no longer fails
   with a `NameError` (`Group` was not imported).
+- The examples READMEs and the docs say to run the examples from their own folder: `runaiida`
+  passes a script only its file name, so the relative paths to the input files fail elsewhere.
 
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
