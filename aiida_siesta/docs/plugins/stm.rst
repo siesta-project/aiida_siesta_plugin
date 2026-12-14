@@ -30,15 +30,15 @@ Inputs
 
 Some examples are referenced in the following list. They are located in the folder `aiida_siesta/examples/plugins/stm`.
 
-* **code**, class :py:class:`Code <aiida.orm.Code>`, *Mandatory*
+* **code**, class :py:class:`AbstractCode <aiida.orm.AbstractCode>`, *Mandatory*
 
   A code object linked to a plstm executable.
   If you setup the code ``plstm1`` on machine ``kelvin`` following the `aiida guidelines`_,
   then the code is selected in this way::
 
         codename = 'plstm1@kelvin'
-        from aiida.orm import Code
-        code = Code.get_from_string(codename)
+        from aiida.orm import load_code
+        code = load_code(codename)
 
 
 * **mode**, class :py:class:`Str <aiida.orm.Str>`, *Mandatory*

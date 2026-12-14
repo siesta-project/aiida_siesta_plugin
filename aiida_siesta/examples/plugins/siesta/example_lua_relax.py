@@ -7,7 +7,7 @@ import os.path as op
 import sys
 
 from aiida.engine import submit
-from aiida.orm import Group, SinglefileData, load_code
+from aiida.orm import SinglefileData, load_code, load_group
 from aiida.plugins import DataFactory
 
 from aiida_siesta.calculations.siesta import SiestaCalculation
@@ -117,7 +117,7 @@ parameters = Dict(params_dict)
 #
 # FIXME: The family name is hardwired
 #
-family = Group.get(label='psf_family')
+family = load_group('psf_family')
 pseudos_dict = family.get_pseudos(structure=s)
 #-----------------------------------------------------------------------
 # Lua script for relaxation

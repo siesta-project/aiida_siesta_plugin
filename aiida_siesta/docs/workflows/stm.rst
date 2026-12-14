@@ -63,7 +63,7 @@ Inputs
 
     <br />
 
-* **stm_code**, class :py:class:`Code  <aiida.orm.Code>`, *Mandatory*
+* **stm_code**, class :py:class:`AbstractCode <aiida.orm.AbstractCode>`, *Mandatory*
 
   A code associated to the STM (plstm) plugin (siesta.stm). See plugin documantation for more details.
 

@@ -61,15 +61,15 @@ restart=g.get_builder_restart()
 #and reassign it to the builder.
 #Here we change max-scfiterations for example
 newpar=restart.parameters.clone()
-newpar.attributes["max-scfiterations"]=32
+newpar["max-scfiterations"]=32
 ##In case of geometry fail, change th number of md steps:
-#newpar.attributes["md-numcgsteps"]=20
+#newpar["md-numcgsteps"]=20
 restart.parameters=newpar
 
 
 #We need to take care here of passing the
 #output geometry of old_calc to the new calculation
-if g.outputs.output_parameters.attributes["variable_geometry"]:
+if g.outputs.output_parameters["variable_geometry"]:
    restart.structure=g.outputs.output_structure
 
 #The most important line. The presence of

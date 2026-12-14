@@ -25,6 +25,12 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   re-estimated them from the tail of the radial functions, which gave radii up to a few
   percent smaller (e.g. 3.999 instead of 4.053 Ang for the Si 3d polarization orbital).
 
+### Documentation and examples
+- Examples and docs use current AiiDA calls (`load_group`, `load_code`, `Dict` item access,
+  `node.base.attributes`) instead of APIs deprecated in aiida-core 2.x, and `aiida-pseudo install family`
+  instead of the removed `verdi data psf uploadfamily`. `example_psf_family.py` no longer fails
+  with a `NameError` (`Group` was not imported).
+
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
 - Tests use the `aiida.tools.pytest_fixtures` fixtures and no longer need PostgreSQL or RabbitMQ.
