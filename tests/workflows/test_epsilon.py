@@ -1,9 +1,6 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
-from aiida.engine import ExitCode
-from plumpy import ProcessState
 import pytest
 
 
@@ -58,9 +55,9 @@ def test_opt_inputs(aiida_profile, generate_workchain_epsilon):
     """Test `BangapWorkChain.preprocess`."""
 
     with pytest.raises(ValueError):
-        process = generate_workchain_epsilon()
+        generate_workchain_epsilon()
 
-    process = generate_workchain_epsilon(optical=True)
+    generate_workchain_epsilon(optical=True)
 
 
 #I do not know how to test the postprocess function.

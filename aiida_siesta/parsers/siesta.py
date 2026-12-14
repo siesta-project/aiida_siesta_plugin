@@ -36,7 +36,7 @@ def get_timing_info(output_folder, json_name):
     with output_folder.base.repository.open(json_name, mode='rb') as handle:
         try:
             data = json.load(handle)
-        except:  # pylint: disable=bare-except
+        except ValueError:  # also JSONDecodeError and UnicodeDecodeError
             # The JSON file is not parseable...emit message
             return global_time, timing_decomp
 
@@ -113,13 +113,10 @@ def is_polarization_problem(output_folder, out_name):
     """
     Check the presence of polarization errors.
     """
-    with output_folder.base.repository.open(out_name, mode='rb') as handle:
-        print(handle)
-        lines = handle.read().split('\n')
-
-    for line in lines:
-        if "POLARIZATION: Iteration to find the polarization" in line:
-            return True
+    with output_folder.base.repository.open(out_name, mode='r') as handle:
+        for line in handle:
+            if "POLARIZATION: Iteration to find the polarization" in line:
+                return True
 
     return False
 
@@ -130,22 +127,15 @@ def get_min_split(output_folder, out_name):
 
     If present, extract the minimum split_norm parameter. If not, return None.
     """
-    with output_folder.base.repository.open(out_name, mode='rb') as handle:
-        lines = handle.read().split('\n')
+    # SIESTA writes, before dying with "See manual for new split options":
+    # "WARNING: Minimum split_norm parameter:  0.12345. Will not be able to generate ..."
+    with output_folder.base.repository.open(out_name, mode='r') as handle:
+        for line in handle:
+            if "Minimum split_norm parameter:" in line:
+                value = line.split("parameter:")[1].split()[0]
+                return float(value.rstrip("."))
 
-    min_split_norm = None
-    split_norm_error = False
-
-    for line in lines:
-        if "split_norm" in line:
-            split_norm_error = True
-            words = line.split()
-
-    if split_norm_error is not None:
-        min_sp = words[4]
-        min_split_norm = float(min_sp[:-1])
-
-    return min_split_norm
+    return None
 
 
 def get_parsed_xml_doc(output_folder, xml_name):

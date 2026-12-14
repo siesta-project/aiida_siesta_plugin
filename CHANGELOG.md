@@ -32,6 +32,14 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   percent smaller (e.g. 3.999 instead of 4.053 Ang for the Si 3d polarization orbital).
 - `IonData.get_orbitals` no longer writes, and then deletes, a `tmp.ion.xml` file in the current
   working directory, which overwrote any file of that name and failed in read-only directories.
+- The parser recognises again a too small `split_norm` (exit code 449, `SPLIT_NORM`) and basis
+  polarization problems (448, `BASIS_POLARIZ`): it read the output file as bytes and failed with a
+  `TypeError`, so `SiestaBaseWorkChain` could not apply its handlers for these errors. The minimum
+  `split_norm` is now read from SIESTA's "Minimum split_norm parameter" warning only.
+- `BasisOptimizationWorkChain` stops with exit code 200 (or 202 for the extra run) when the chosen
+  calculation has no `ion_files` output, instead of failing later with a `NameError`.
+- An unknown `iterate_mode` of the iterators raises a `ValueError` naming the allowed values, instead
+  of an `UnboundLocalError`.
 
 ### Documentation and examples
 - Examples and docs use current AiiDA calls (`load_group`, `load_code`, `Dict` item access,
@@ -43,6 +51,10 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - New installation and testing instructions in the README and the docs: requirements, `verdi presto`
   (with and without a broker), setting up the Siesta code, and running the tests without services.
   The obsolete `reentry scan` step was removed.
+- The examples import every AiiDA name they use (`load_node`, `NotExistent`, `Int`, `Float`, `Str`)
+  instead of relying on the names that `verdi run` provides, catch only the expected errors instead
+  of using bare `except:`, and print their usage errors correctly (`print >> sys.stderr` and
+  `print(..., sys.stderr)` were left from Python 2).
 
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.

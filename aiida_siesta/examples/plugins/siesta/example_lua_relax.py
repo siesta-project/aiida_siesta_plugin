@@ -6,6 +6,7 @@
 import os.path as op
 import sys
 
+from aiida.common import NotExistent
 from aiida.engine import submit
 from aiida.orm import SinglefileData, load_code, load_group
 from aiida.plugins import DataFactory

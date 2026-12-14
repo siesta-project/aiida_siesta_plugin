@@ -87,7 +87,7 @@ def test_preproc_and_relax(aiida_profile, fixture_localhost, fixture_code, gener
 
     res = process.run_siesta_wc()
 
-    assert not "bandskpoints" in res['workchain_base'].inputs
+    assert "bandskpoints" not in res['workchain_base'].inputs
 
     psml = generate_psml_data("Si")
 

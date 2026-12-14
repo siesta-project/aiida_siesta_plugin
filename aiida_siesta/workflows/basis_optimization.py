@@ -302,6 +302,10 @@ class BasisOptimizationWorkChain(WorkChain):
 
         self.report(f'Looking at {monitoring_quantity}, {good_calc.inputs.basis["paobasissize"]} is favourable')
 
+        if "ion_files" not in good_calc.outputs:
+            self.report(f'{good_calc.process_label}<{good_calc.pk}> has no `ion_files` output, needed to optimize')
+            return self.exit_codes.ERROR_SIZES_RUN
+
         self.ctx.monitoring_quantity = monitoring_quantity
         return ToContext(good_sizes_calc=good_calc)
 
@@ -332,8 +336,7 @@ class BasisOptimizationWorkChain(WorkChain):
         """
         Run an extra calculation adding orbitals specified in `add_orbital` input.
         """
-        if "ion_files" in self.ctx.good_sizes_calc.base.links.get_outgoing().nested():
-            ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
+        ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
 
         pao_block = add_orbitals(self.inputs.add_orbital.get_dict(), **ions)
 
@@ -369,6 +372,9 @@ class BasisOptimizationWorkChain(WorkChain):
 
         if not extra_run.is_finished_ok:
             return self.exit_codes.ERROR_EXTRA_RUN
+        if "ion_files" not in extra_run.outputs:
+            self.report(f'{extra_run.process_label}<{extra_run.pk}> has no `ion_files` output, needed to optimize')
+            return self.exit_codes.ERROR_EXTRA_RUN
 
         self.report('Concluded calculations to test additional_orbitals. Analyzing results.')
 
@@ -384,8 +390,7 @@ class BasisOptimizationWorkChain(WorkChain):
         """
         Run the SimplexBasisOptimization according to the rules in `optimization_schema`.
         """
-        if "ion_files" in self.ctx.good_sizes_calc.base.links.get_outgoing().nested():
-            ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
+        ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
 
         global_enrgyshift = self.inputs.optimization_schema.global_energy_shift.value
         global_splitnorm = self.inputs.optimization_schema.global_split_norm.value

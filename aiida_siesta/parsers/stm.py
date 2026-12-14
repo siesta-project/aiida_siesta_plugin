@@ -125,10 +125,11 @@ def get_stm_data(plot_contents):
     xx = []  #pylint: disable=invalid-name
     yy = []  #pylint: disable=invalid-name
     zz = []  #pylint: disable=invalid-name
-    #
+
     # Function to separate the blocks
-    h = lambda x: len(x) == 0  #pylint: disable=invalid-name
-    #
+    def h(x):
+        return len(x) == 0
+
     for k, v in groupby(data, h):
         if not k:
             xx.append([i[0] for i in v])

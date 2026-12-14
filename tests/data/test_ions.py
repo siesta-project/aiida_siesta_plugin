@@ -17,18 +17,18 @@ def test_ions(generate_ion_data):
     assert ion.name == "Si"
     assert ion.atomic_number == 14
     assert ion.mass == 28.09
-    assert ion.is_stored == False
+    assert not ion.is_stored
     ion.store()
-    assert ion.is_stored == True
+    assert ion.is_stored
 
     ion = generate_ion_data('Si', stream=True)
     assert ion.element == "Si"
     assert ion.name == "Si"
     assert ion.atomic_number == 14
     assert ion.mass == 28.09
-    assert ion.is_stored == False
+    assert not ion.is_stored
     ion.store()
-    assert ion.is_stored == True
+    assert ion.is_stored
 
 
 def test_ions_validators(generate_ion_data):
@@ -39,7 +39,7 @@ def test_ions_validators(generate_ion_data):
     ion = generate_ion_data('Si')
 
     ion.base.attributes.set("element", "new_name")
-    assert ion.is_stored == False
+    assert not ion.is_stored
     assert ion.element == "new_name"
     with pytest.raises(StoringNotAllowed):
         ion.store()
@@ -47,7 +47,7 @@ def test_ions_validators(generate_ion_data):
     ion = generate_ion_data('Si')
 
     ion.base.attributes.set("md5", "weee")
-    assert ion.is_stored == False
+    assert not ion.is_stored
     assert ion.md5 == "weee"
     with pytest.raises(StoringNotAllowed):
         ion.store()
@@ -55,7 +55,7 @@ def test_ions_validators(generate_ion_data):
     ion = generate_ion_data('Si')
 
     ion.base.attributes.set("atomic_number", 22)
-    assert ion.is_stored == False
+    assert not ion.is_stored
     assert ion.atomic_number == 22
     with pytest.raises(StoringNotAllowed):
         ion.store()
@@ -63,7 +63,7 @@ def test_ions_validators(generate_ion_data):
     ion = generate_ion_data('Si')
 
     ion.base.attributes.set("name", "namee")
-    assert ion.is_stored == False
+    assert not ion.is_stored
     assert ion.name == "namee"
     with pytest.raises(StoringNotAllowed):
         ion.store()
@@ -99,20 +99,20 @@ def test_get_or_create(generate_ion_data):
     # Good stream
     with io.open(filepath, 'rb') as handle:
         test_i = IonData.get_or_create(handle)
-    assert test_i.is_stored == False
+    assert not test_i.is_stored
 
     ion = IonData.get_or_create(filepath)
-    assert ion.is_stored == False
+    assert not ion.is_stored
     ion.store()
-    assert ion.is_stored == True
+    assert ion.is_stored
 
     #Now it is stored! Therefore a new call will say that is stored already
     ion = IonData.get_or_create(filepath)
-    assert ion.is_stored == True
+    assert ion.is_stored
 
     with io.open(filepath, 'rb') as handle:
         test_i = IonData.get_or_create(handle)
-    assert test_i.is_stored == True
+    assert test_i.is_stored
 
 
 def test_get_orbitals(generate_ion_data):

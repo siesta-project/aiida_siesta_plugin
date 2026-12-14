@@ -510,3 +510,34 @@ def test_siesta_optical_error(aiida_profile, fixture_localhost, generate_calc_jo
     assert 'output_parameters' in results
     assert 'output_structure' in results
     assert 'optical_eps2' not in results
+
+
+def _folder_with_out(text):
+    """Return a FolderData holding `aiida.out` with the given content."""
+    import io
+    folder = orm.FolderData()
+    folder.base.repository.put_object_from_filelike(io.BytesIO(text.encode()), 'aiida.out')
+    return folder
+
+
+def test_get_min_split(aiida_profile):
+    """`get_min_split` reads the minimum split_norm from SIESTA's warning, ignoring the basis listing."""
+    from aiida_siesta.parsers.siesta import get_min_split
+
+    out = (
+        "     split_norm                  0.1500000000\n"
+        "WARNING: Minimum split_norm parameter:  0.28311. Will not be able to generate "
+        "orbital with split_norm =  0.15000\n"
+        "Stopping Program from Node:    0\n"
+    )
+    assert get_min_split(_folder_with_out(out), 'aiida.out') == pytest.approx(0.28311)
+    assert get_min_split(_folder_with_out("     split_norm   0.15\n"), 'aiida.out') is None
+
+
+def test_is_polarization_problem(aiida_profile):
+    """`is_polarization_problem` finds SIESTA's polarization message in the output."""
+    from aiida_siesta.parsers.siesta import is_polarization_problem
+
+    out = "POLARIZATION: Iteration to find the polarization does not converge.\n"
+    assert is_polarization_problem(_folder_with_out(out), 'aiida.out')
+    assert not is_polarization_problem(_folder_with_out("siesta: Final energy\n"), 'aiida.out')

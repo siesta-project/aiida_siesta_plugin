@@ -622,6 +622,8 @@ class BaseIterator(WorkChain):
             iterator = zip(*self.ctx.iteration_vals)
         elif iterate_mode == 'product':
             iterator = itertools.product(*self.ctx.iteration_vals)
+        else:
+            raise ValueError(f"Unknown iterate_mode '{iterate_mode}': use 'zip' or 'product'")
 
         return iterator
 

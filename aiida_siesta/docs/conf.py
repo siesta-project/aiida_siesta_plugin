@@ -26,7 +26,6 @@
 #
 # needs_sphinx = '1.0'
 
-import sphinx_rtd_theme
 
 exclude_patterns = ['ignore/*.rst']
 

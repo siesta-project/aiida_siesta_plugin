@@ -1,12 +1,7 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
-from aiida.engine import ExitCode
-from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.workflows.iterate import set_up_parameters_dict
 
 
 @pytest.fixture
@@ -70,6 +65,6 @@ def test_setup_next_step_smooth_run(aiida_profile, generate_workchain_two_steps_
     assert process.ctx.current_lambda == 0.4
     assert process.ctx.vars_dict == {'pz2': [2.0, 6.0, 3.0], 'sz2': [2.0, 4.8, 3.0]}
 
-    assert process.should_run() == True
+    assert process.should_run()
 
     process.run_simplex()

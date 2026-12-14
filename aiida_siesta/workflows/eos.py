@@ -160,7 +160,7 @@ def fit_and_final_dicts(**calcs):
         fit_res["Bo(eV/ang^3)"] = bulk_modulus0
         fit_res["Bo(GPa)"] = bulk_modulus0 * 160.21766208
         fit_res["B1"] = bulk_deriv0
-    except:  # nopep8 #pylint: disable=bare-except
+    except Exception:  # The fit can fail in many ways: no fit results then
         fit_res = {}
         #residuals0, volume0 = delta_project_BM_fit(volumes, energies)
         #In the future we could use these info to improve help,

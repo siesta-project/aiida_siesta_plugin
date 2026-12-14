@@ -22,8 +22,9 @@ import os.path as op
 import sys
 
 #AiiDA classes and functions
+from aiida.common import NotExistent
 from aiida.engine import submit
-from aiida.orm import Dict, KpointsData, SinglefileData, StructureData, TrajectoryData, load_code
+from aiida.orm import Dict, SinglefileData, StructureData, TrajectoryData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
 from aiida_siesta.utils.xyz_utils import get_structure_list_from_folder

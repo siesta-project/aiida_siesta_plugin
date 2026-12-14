@@ -3,7 +3,6 @@
 
 from aiida import orm
 from aiida.common import AttributeDict
-import pytest
 
 
 def test_stm_default(aiida_profile, fixture_localhost, generate_calc_job_node,

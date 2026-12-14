@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 #Not required by AiiDA
-import os.path as op
 import sys
 
 #AiiDA classes and functions

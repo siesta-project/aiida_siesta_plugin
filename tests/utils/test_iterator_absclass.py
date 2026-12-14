@@ -44,7 +44,7 @@ def test_process_input_and_parse_func(aiida_profile, generate_iterator):
 
     key, pars_func = generate_iterator.process_input_and_parse_func("structure")
     assert key == "structure"
-    assert pars_func == None
+    assert pars_func is None
 
 
 def test_iterate_input_serializer(aiida_profile, generate_iterator):

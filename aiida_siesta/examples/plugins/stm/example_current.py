@@ -22,7 +22,6 @@ import sys
 
 from aiida.engine import submit
 from aiida.orm import Dict, Float, Str, load_code, load_node
-from aiida.plugins import DataFactory
 
 from aiida_siesta.calculations.stm import STMCalculation
 

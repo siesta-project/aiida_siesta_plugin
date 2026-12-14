@@ -12,7 +12,7 @@ import sys
 
 #AiiDA classes and functions
 from aiida.engine import submit
-from aiida.orm import Dict, Float, KpointsData, StructureData, load_code
+from aiida.orm import Dict, Int, KpointsData, Str, StructureData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
 from aiida_siesta.workflows.iterate import SiestaIterator
@@ -42,7 +42,7 @@ try:
     import sisl
 
     ase_struct = sisl.geom.diamond(5.430, 'Si').toASE()
-except:
+except ImportError:
     # Or using ASE
     import ase.build
 

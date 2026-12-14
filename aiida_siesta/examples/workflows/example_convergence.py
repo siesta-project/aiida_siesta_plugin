@@ -16,7 +16,7 @@ import sys
 
 # AiiDA classes and functions
 from aiida.engine import submit
-from aiida.orm import Dict, Float, Int, KpointsData, Str, StructureData, load_code
+from aiida.orm import Dict, Float, KpointsData, Str, StructureData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
 # The workchain that we are going to use to converge things.
@@ -47,7 +47,7 @@ try:
     import sisl
 
     ase_struct = sisl.geom.diamond(5.430, 'Si').toASE()
-except:
+except ImportError:
     # Or using ASE
     import ase.build
 

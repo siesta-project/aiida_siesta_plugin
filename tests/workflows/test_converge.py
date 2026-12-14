@@ -1,12 +1,10 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
+from aiida.common import LinkType
 from aiida.engine import ExitCode
 from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.workflows.iterate import set_up_parameters_dict
 
 
 @pytest.fixture
@@ -54,17 +52,17 @@ def test_converged(aiida_profile, generate_workchain_converge):
     assert "target_values" in process.ctx
 
     proceed = process._should_proceed()
-    assert proceed == True
+    assert proceed
 
     process.ctx.target_values.append(10)
     process.ctx.target_values.append(11)
     process.ctx.last_step_processes = []
     proceed = process._should_proceed()
-    assert proceed == True
+    assert proceed
 
     process.ctx.target_values.append(11.001)
     proceed = process._should_proceed()
-    assert proceed == False
+    assert not proceed
 
 
 def test_analyze_process(aiida_profile, generate_workchain_converge,
@@ -97,7 +95,7 @@ def test_analyze_process(aiida_profile, generate_workchain_converge,
     process.return_results()
 
     assert "converged" in process.outputs
-    assert process.outputs["converged"].value == False
+    assert not process.outputs["converged"].value
 
 @pytest.fixture
 def generate_workchain_seq_converger(generate_workchain, generate_structure, generate_psml_data):
