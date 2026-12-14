@@ -362,6 +362,38 @@ def test_siesta_no_geom_conv_bad_xml(aiida_profile, fixture_localhost, generate_
         })
 
 
+
+def test_siesta_no_geom_conv_bad_xml_no_temporary_folder(aiida_profile, fixture_localhost, generate_calc_job_node,
+    generate_parser, generate_structure):
+    """
+    As `test_siesta_no_geom_conv_bad_xml`, but without a retrieved temporary folder, as when re-parsing a
+    calculation that was run without `retrieve_temporary_list`. The parser must not fail: the output
+    structure is the input structure.
+    """
+
+    name = 'no_geom_conv_bad_xml'
+    entry_point_calc_job = 'siesta.siesta'
+    entry_point_parser = 'siesta.parser'
+
+    structure=generate_structure()
+
+    inputs = AttributeDict({
+        'structure': structure
+    })
+
+    attributes=AttributeDict({'input_filename':'aiida.fdf', 'output_filename':'aiida.out', 'prefix':'aiida'})
+
+    node = generate_calc_job_node(entry_point_calc_job, fixture_localhost, name, inputs, attributes)
+    parser = generate_parser(entry_point_parser)
+    results, calcfunction = parser.parse_from_node(node, store_provenance=False)
+
+    assert calcfunction.is_finished
+    assert calcfunction.exception is None
+    assert calcfunction.exit_message == 'Calculation did not reach geometry convergence!'
+    assert 'output_parameters' in results
+    assert results['output_structure'].cell == structure.cell
+    assert [site.position for site in results['output_structure'].sites] == [site.position for site in structure.sites]
+
 def test_siesta_bands_error(aiida_profile, fixture_localhost, generate_calc_job_node,
     generate_parser, generate_structure, data_regression):
     """

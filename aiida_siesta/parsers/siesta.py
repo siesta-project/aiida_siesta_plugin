@@ -354,15 +354,22 @@ def get_last_structure(xmldoc, input_structure):
 def get_last_structure_backup(retrieved_temporary_folder, input_structure, xv_name):
     """
     Extract final structure from XV file.
+
+    Return ``(False, input_structure)`` if there is no retrieved temporary folder (for instance, when
+    re-parsing a calculation run without ``retrieve_temporary_list``) or the XV file cannot be read.
     """
     from os.path import join
 
     import sisl
 
+    if retrieved_temporary_folder is None:
+        return False, input_structure
+
     xv_file = join(retrieved_temporary_folder, xv_name)
     try:
         geom = sisl.get_sile(xv_file).read_geometry()
-    except:
+    except Exception:  # pylint: disable=broad-except
+        # Missing or unreadable file: sisl raises different exceptions depending on the problem.
         return False, input_structure
 
     # Only keep atoms that are "real" atoms (not floating sites)
@@ -477,7 +484,8 @@ class SiestaParser(Parser):
             result_dict = get_dict_from_xml_doc(xmldoc)
         else:
             self.logger.warning("Problem parsing XML file, attempting to extract info from backup files.")
-            retrieved_temporary_folder = kwargs['retrieved_temporary_folder']
+            # Not passed when re-parsing calculations run without `retrieve_temporary_list`
+            retrieved_temporary_folder = kwargs.get('retrieved_temporary_folder')
             result_dict = {}
             with output_folder.base.repository.open(out_name, mode='r') as handle:
                 found = False
