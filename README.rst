@@ -8,6 +8,38 @@ Documentation can be found in:
 
 http://aiida-siesta-plugin.readthedocs.io
 
+Installation
+------------
+
+Version 2.1 needs Python 3.10 or later and ``aiida-core`` 2.6 or later (but older than 3.0)::
+
+    pip install aiida-siesta
+
+Projects that need older versions of Python or ``aiida-core`` can keep using
+``pip install 'aiida-siesta==2.0.0'``.
+
+To start from scratch, ``verdi presto`` creates an AiiDA profile that needs no services
+(SQLite storage; with ``aiida-core`` 2.9 or later, also a broker for the daemon) and sets up the
+local machine as the computer ``localhost``. Then set up a Siesta executable as a code::
+
+    verdi presto
+    verdi code create core.code.installed --label siesta --computer localhost \
+        --filepath-executable /path/to/siesta --default-calc-job-plugin siesta.siesta
+
+See the `installation instructions <https://aiida-siesta-plugin.readthedocs.io/en/latest/installation.html>`_
+for details, including pseudopotential families and what changes with ``aiida-core`` 2.6 to 2.8.
+
+Running the tests
+-----------------
+
+From the top-level folder of a clone of the repository::
+
+    pip install -e .[tests]
+    pytest tests
+
+The tests need neither services (PostgreSQL, RabbitMQ) nor a Siesta executable:
+they use a temporary AiiDA profile with SQLite storage, and stored output of Siesta runs.
+
 If you use this package in your research, please consider citing J. Chem. Phys. **152**, 204108 (2020)
 (https://doi.org/10.1063/5.0005077) and the relevant `aiida-core <https://github.com/aiidateam/aiida-core>`_
 papers.

@@ -34,6 +34,9 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   with a `NameError` (`Group` was not imported).
 - The examples READMEs and the docs say to run the examples from their own folder: `runaiida`
   passes a script only its file name, so the relative paths to the input files fail elsewhere.
+- New installation and testing instructions in the README and the docs: requirements, `verdi presto`
+  (with and without a broker), setting up the Siesta code, and running the tests without services.
+  The obsolete `reentry scan` step was removed.
 
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
