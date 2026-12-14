@@ -6,6 +6,8 @@ from aiida.common import exceptions
 from aiida.orm import Dict
 from aiida.parsers import Parser
 
+from aiida_siesta import __version__
+
 # See the LICENSE.txt and AUTHORS.txt files.
 
 
@@ -14,7 +16,7 @@ class STMParser(Parser):
     Parser for the output of the "plstm" program in the Siesta distribution.
     """
 
-    _version = "2.0.1.dev0"
+    _version = __version__
 
     def parse(self, **kwargs):
         """

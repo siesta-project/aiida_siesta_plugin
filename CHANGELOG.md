@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.1.0 (unreleased)
+## v2.1.0 (2026-12-14)
 
 Version compatible with aiida-core>=2.6.0,<3.0.0 and Python>=3.10.
 Projects that need older versions of aiida-core or Python can keep using v2.0.0
@@ -66,6 +66,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - `ruff check` replaces pylint (pyflakes and pycodestyle errors, pylint errors, unused `# noqa`;
   config in `pyproject.toml`); yapf, isort, flynt and pydocstyle stay. The `[tool.pylint]` config
   and all `# pylint: disable` comments are removed.
+- The version is defined only in `aiida_siesta/__init__.py`; the parsers and the docs read it from there.
+  The Read the Docs configuration is updated to the current format.
 - No more use of APIs deprecated in aiida-core 2.x: the plugin and its tests run without
   `AiidaDeprecationWarning`s.
 

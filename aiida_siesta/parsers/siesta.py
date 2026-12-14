@@ -11,6 +11,8 @@ from aiida.orm import Dict
 from aiida.parsers import Parser
 import numpy as np
 
+from aiida_siesta import __version__
+
 # See the LICENSE.txt and AUTHORS.txt files.
 
 #####################################################
@@ -438,7 +440,7 @@ class SiestaParser(Parser):
     Parser for the output of Siesta.
     """
 
-    _version = '2.0.1.dev0'
+    _version = __version__
 
     def parse(self, **kwargs):
         """
