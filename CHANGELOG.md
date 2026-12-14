@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.1.0 (unreleased)
+
+Version compatible with aiida-core>=2.6.0,<3.0.0 and Python>=3.10.
+Projects that need older versions of aiida-core or Python can keep using v2.0.0
+(pin `aiida-siesta==2.0.0`).
+
+### Improvements
+- Support for aiida-core up to 2.9, including profiles created with `verdi presto`
+  (SQLite storage, no PostgreSQL or RabbitMQ needed).
+- Added a flag in the `lua` input namespace to control whether `MD.TypeOfRun` is set to Lua.
+
+### Changes
+- The basis-set and optical sections of the fdf input file and the Lua `config.lua` file
+  are now written in sorted key order, as the main parameters already were. Before, their
+  order depended on the AiiDA storage backend.
+
+### For developers
+- Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
+
+
 ## v2.0.0
 
 Version compatible with aiida-core>=2.0.0,<3.0.0.
