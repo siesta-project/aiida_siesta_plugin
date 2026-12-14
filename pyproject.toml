@@ -120,42 +120,6 @@ ignore = [
     'D401'
 ]
 
-[tool.pylint.master]
-load-plugins = ['pylint_aiida']
-
-[tool.pylint.format]
-max-line-length = 120
-
-[tool.pylint.messages_control]
-disable = [
-    'bad-continuation',
-    'duplicate-code',
-    'import-outside-toplevel',
-    'too-many-arguments',
-    'inconsistent-return-statements',
-    'raise-missing-from'
-]
-
-[tool.pylint.basic]
-good-names = [
-    'i',
-    'j',
-    'x',
-    'y',
-    'z',
-    'l',
-    'm',
-    'n',
-    'k',
-    'v',
-    'Z'
-]
-
-[tool.pylint.design]
-max-locals = 25
-max-returns=10
-max-branches=20
-
 [tool.pytest.ini_options]
 minversion = '6.0'
 testpaths = [
@@ -167,6 +131,24 @@ filterwarnings = [
     'ignore::DeprecationWarning:sqlalchemy_utils:',
     'ignore::DeprecationWarning:reentry:',
     'ignore::DeprecationWarning:pkg_resources:',
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ['aiida_siesta/docs/tutorials']  # workshop material, kept as it was given
+
+[tool.ruff.lint]
+# Only checks here: the code is formatted by yapf, isort and flynt, and docstrings are checked by pydocstyle.
+select = [
+    'E4',  # imports
+    'E7',  # statements
+    'E9',  # syntax and I/O errors
+    'F',  # pyflakes
+    'PLE',  # pylint errors
+    'RUF100',  # unused `# noqa`
+]
+ignore = [
+    'E741',  # `l` is the angular momentum quantum number
 ]
 
 [tool.yapf]

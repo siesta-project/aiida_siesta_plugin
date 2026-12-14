@@ -31,13 +31,13 @@ def get_info(outpar, struct):
     evdict["vol_units"] = 'ang^3/atom'
     evdict["en"] = outpar['E_KS'] / len(struct.sites)
     evdict["en_units"] = outpar['E_KS_units'] + '/atom'
-    Dict = DataFactory('core.dict')  # pylint: disable=invalid-name
+    Dict = DataFactory('core.dict')
     resultdict = Dict(evdict)
 
     return resultdict
 
 
-def delta_project_BM_fit(volumes, energies):  #pylint: disable=invalid-name
+def delta_project_BM_fit(volumes, energies):
     """
     The fitting procedure implemented in this function was copied from the Delta Project Code.
 
@@ -54,16 +54,16 @@ def delta_project_BM_fit(volumes, energies):  #pylint: disable=invalid-name
     ssr = fitdata[1]
     sst = np.sum((energies - np.average(energies))**2.)
     residuals0 = ssr / sst
-    deriv0 = np.poly1d(fitdata[0])  #pylint: disable=invalid-name
-    deriv1 = np.polyder(deriv0, 1)  #pylint: disable=invalid-name
-    deriv2 = np.polyder(deriv1, 1)  #pylint: disable=invalid-name
-    deriv3 = np.polyder(deriv2, 1)  #pylint: disable=invalid-name
+    deriv0 = np.poly1d(fitdata[0])
+    deriv1 = np.polyder(deriv0, 1)
+    deriv2 = np.polyder(deriv1, 1)
+    deriv3 = np.polyder(deriv2, 1)
 
     volume0 = 0
     x = 0
     for x in np.roots(deriv1):
         if x > 0 and deriv2(x) > 0:
-            E0 = deriv0(x)  #pylint: disable=invalid-name
+            E0 = deriv0(x)
             volume0 = x**(-3. / 2.)
             break
 
@@ -73,8 +73,8 @@ def delta_project_BM_fit(volumes, energies):  #pylint: disable=invalid-name
     #a minmum covers the situations when an almost linear dependence is fitted (very far from minimum)
     if volume0 == 0 or residuals0 > 0.01:
         return residuals0, volume0
-    derivV2 = 4. / 9. * x**5. * deriv2(x)  #pylint: disable=invalid-name
-    derivV3 = (-20. / 9. * x**(13. / 2.) * deriv2(x) - 8. / 27. * x**(15. / 2.) * deriv3(x))  #pylint: disable=invalid-name
+    derivV2 = 4. / 9. * x**5. * deriv2(x)
+    derivV3 = (-20. / 9. * x**(13. / 2.) * deriv2(x) - 8. / 27. * x**(15. / 2.) * deriv3(x))
     bulk_modulus0 = derivV2 / x**(3. / 2.)
     bulk_deriv0 = -1 - x**(-3. / 2.) * derivV3 / derivV2
     return E0, volume0, bulk_modulus0, bulk_deriv0
@@ -112,7 +112,7 @@ def scale_to_vol(structure, vol):
     new = in_structure.copy()
     vol_ratio = vol * len(in_structure) / in_structure.get_volume()
     new.set_cell(in_structure.get_cell() * pow(vol_ratio, 1 / 3), scale_atoms=True)
-    StructureData = DataFactory("core.structure")  # pylint: disable=invalid-name
+    StructureData = DataFactory("core.structure")
     structure_new = StructureData(ase=new)
 
     return structure_new
@@ -142,7 +142,7 @@ def fit_and_final_dicts(**calcs):
     eos = []
     volu = []
     ener = []
-    for cal in calcs:  # pylint: disable=consider-using-dict-items
+    for cal in calcs:
         arg = calcs[cal]
         volu.append(arg["vol"])
         ener.append(arg["en"])
@@ -151,7 +151,6 @@ def fit_and_final_dicts(**calcs):
     volumes = np.array(volu)
     energies = np.array(ener)
     try:
-        #pylint: disable=invalid-name,unbalanced-tuple-unpacking
         E0, volume0, bulk_modulus0, bulk_deriv0 = delta_project_BM_fit(volumes, energies)
         #E0, volume0, bulk_modulus0, bulk_deriv0 = standard_BM_fit(volumes,energies)
         fit_res = {}
@@ -166,7 +165,7 @@ def fit_and_final_dicts(**calcs):
         #In the future we could use these info to improve help,
         #residuals0 is a np array
 
-    Dict = DataFactory("core.dict")  # pylint: disable=invalid-name
+    Dict = DataFactory("core.dict")
     if fit_res:
         result_dict = Dict({'eos_data': eos, "fit_res": fit_res})
     else:
@@ -291,7 +290,7 @@ class EqOfStateFixedCellShape(BaseIterator):
         return ExitCode(0)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Get the input generator.
         """

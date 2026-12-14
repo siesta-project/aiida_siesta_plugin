@@ -13,10 +13,8 @@ from aiida.orm.nodes.data.base import to_aiida_type
 from aiida.plugins import DataFactory
 import numpy as np
 
-# pylint: disable=protected-access
 
-
-class ParametersDescriptor:  #pylint: disable=too-few-public-methods
+class ParametersDescriptor:
     """
     Use the _params_lookup variable of an iterator to provide a helpful description of the possibilities.
 
@@ -113,7 +111,7 @@ class ParametersDescriptor:  #pylint: disable=too-few-public-methods
         """
         from IPython.display import HTML, display
         try:
-            from ipywidgets import widgets  # pylint: disable=import-error
+            from ipywidgets import widgets
 
             description = f"""
             <div>
@@ -307,7 +305,7 @@ class BaseIterator(WorkChain):
 
         process_class = getattr(cls, "_process_class", None)
 
-        from aiida.engine import Process  # pylint: disable=cyclic-import
+        from aiida.engine import Process
 
         if process_class is not None:
             try:
@@ -707,7 +705,7 @@ class BaseIterator(WorkChain):
 
         return True
 
-    def _should_proceed(self):  #pylint: disable=no-self-use
+    def _should_proceed(self):
         """
         Method to implement possible logic for stop iteration.
 

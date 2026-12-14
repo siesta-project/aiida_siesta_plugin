@@ -122,9 +122,9 @@ def get_stm_data(plot_contents):
 
     # I am not sure about the mechanics of groupby,
     # so repeat
-    xx = []  #pylint: disable=invalid-name
-    yy = []  #pylint: disable=invalid-name
-    zz = []  #pylint: disable=invalid-name
+    xx = []
+    yy = []
+    zz = []
 
     # Function to separate the blocks
     def h(x):

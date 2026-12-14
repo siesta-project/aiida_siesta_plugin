@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# pylint: disable=redefined-outer-name
 """
 Initialise a text database and profile for pytest.
 Courtesy of Sebastiaan Huber, aiida-quantumespresso
@@ -12,7 +11,7 @@ import pytest
 
 # Provides `aiida_profile` (a temporary `core.sqlite_dos` profile without broker, so no services are needed),
 # `aiida_localhost` and other fixtures (aiida-core >= 2.6).
-pytest_plugins = ['aiida.tools.pytest_fixtures']  # pylint: disable=invalid-name
+pytest_plugins = ['aiida.tools.pytest_fixtures']
 
 @pytest.fixture(scope='function')
 def fixture_sandbox():

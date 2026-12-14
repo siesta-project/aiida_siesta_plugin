@@ -74,7 +74,7 @@ class ProtocolManager:
 
         self._default_protocol = 'standard_psml'
 
-    def _protocols_checks(self):  # noqa: MC0001  - is mccabe too complex funct -
+    def _protocols_checks(self):
         """
         Here implemented all the checks on the correct structure of each protocol.
 
@@ -171,7 +171,7 @@ class ProtocolManager:
         """
         parameters = self._protocols[key]["parameters"].copy()
 
-        if "atomic_heuristics" in self._protocols[key]:  #pylint: disable=too-many-nested-blocks
+        if "atomic_heuristics" in self._protocols[key]:
             atomic_heuristics = self._protocols[key]["atomic_heuristics"]
 
             if 'mesh-cutoff' in parameters:
@@ -273,7 +273,7 @@ class ProtocolManager:
 
         return parameters
 
-    def _get_basis(self, key, structure):  # noqa: MC0001  - is mccabe too complex funct -
+    def _get_basis(self, key, structure):
         """
         Method to construct the `basis` input.
 
@@ -281,7 +281,7 @@ class ProtocolManager:
         """
         basis = self._protocols[key]["basis"].copy()
 
-        if "atomic_heuristics" in self._protocols[key]:  #pylint: disable=too-many-nested-blocks
+        if "atomic_heuristics" in self._protocols[key]:
             atomic_heuristics = self._protocols[key]["atomic_heuristics"]
 
             pol_dict = {}

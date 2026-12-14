@@ -66,7 +66,7 @@ class SiestaSTMWorkChain(WorkChain):
         super().define(spec)
         spec.expose_inputs(SiestaBaseWorkChain, exclude=('metadata',))
         #Temporary fix to issue #135 plumpy
-        #spec.inputs._ports['pseudos'].dynamic = True  #pylint: disable=protected-access
+        #spec.inputs._ports['pseudos'].dynamic = True
         spec.input('emin', valid_type=Float, help='Lower boundary energy (in eV respect to Ef) for LDOS calculation')
         spec.input('emax', valid_type=Float, help='Higher boundary energy (in eV respect to Ef) for LDOS calculation')
         spec.input('stm_code', valid_type=AbstractCode, help='STM plstm code')
@@ -90,7 +90,7 @@ class SiestaSTMWorkChain(WorkChain):
         spec.exit_code(201, 'ERROR_LDOS_WC', message='The SiestaBaseWorkChain to obtain the .LDOS file failed')
         spec.exit_code(202, 'ERROR_STM_PLUGIN', message='The STM post-process failed')
 
-    def checks(self):  # noqa: MC0001  - is mccabe too complex funct -
+    def checks(self):
         """
         Checks on inputs and definition of few variables useful in the next steps.
         """
@@ -278,7 +278,7 @@ class SiestaSTMWorkChain(WorkChain):
                 self.report(f'Launching STMCalculation<{future.pk}> in {spinmod} spin mode')
                 calcs[spinmod] = future
             return ToContext(**calcs)
-        if self.ctx.spinstm == "collinear":  #pylint: disable=no-else-return
+        if self.ctx.spinstm == "collinear":
             stm_inputs['spin_option'] = Str("s")
             running = self.submit(STMCalculation, **stm_inputs)
             self.report(f'Launching STMCalculation<{running.pk}> in s spin mode')
@@ -320,7 +320,7 @@ class SiestaSTMWorkChain(WorkChain):
         return ExitCode(0)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Get the input generator.
         """

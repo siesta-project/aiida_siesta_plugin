@@ -165,7 +165,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
             if "ion_files" in node.base.links.get_outgoing().nested():
                 self.out("ion_files", node.base.links.get_outgoing().nested()["ion_files"])
 
-    @process_handler(priority=70, exit_codes=_proc_exit_cod.GEOM_NOT_CONV)  #pylint: disable = no-member
+    @process_handler(priority=70, exit_codes=_proc_exit_cod.GEOM_NOT_CONV)
     def handle_error_geom_not_conv(self, node):
         """
         Geometry convergence was not reached.We need to restart from the previous calculation.
@@ -182,7 +182,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
-    @process_handler(priority=80, exit_codes=_proc_exit_cod.SCF_NOT_CONV)  #pylint: disable = no-member
+    @process_handler(priority=80, exit_codes=_proc_exit_cod.SCF_NOT_CONV)
     def handle_error_scf_not_conv(self, node):
         """
         SCF convergence was not reached.
@@ -203,7 +203,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
-    @process_handler(priority=90, exit_codes=_proc_exit_cod.SPLIT_NORM)  #pylint: disable = no-member
+    @process_handler(priority=90, exit_codes=_proc_exit_cod.SPLIT_NORM)
     def handle_error_split_norm(self, node):
         """
         The split_norm parameter was too small.
@@ -245,8 +245,8 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
-    @process_handler(priority=89, exit_codes=_proc_exit_cod.BASIS_POLARIZ)  #pylint: disable = no-member
-    def handle_error_basis_pol(self, node):  #pylint: disable = unused-argument
+    @process_handler(priority=89, exit_codes=_proc_exit_cod.BASIS_POLARIZ)
+    def handle_error_basis_pol(self, node):
         """
         Problem in generating plarized orbitals.
 
@@ -255,9 +255,8 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         """
         return ProcessHandlerReport(True, self.exit_codes.ERROR_BASIS_POL)
 
-    #pylint: disable = no-member
     @process_handler(priority=60, exit_codes=[_proc_exit_cod.BANDS_PARSE_FAIL, _proc_exit_cod.BANDS_FILE_NOT_PRODUCED])
-    def handle_error_bands(self, node):  #pylint: disable = unused-argument
+    def handle_error_bands(self, node):
         """
         Error on bands.
 
@@ -275,7 +274,7 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
         return ProcessHandlerReport(True, self.exit_codes.ERROR_BANDS_PARSING)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Get the input generator.
         """

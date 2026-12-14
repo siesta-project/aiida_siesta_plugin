@@ -11,8 +11,6 @@ from aiida_siesta.calculations.siesta import SiestaCalculation
 from aiida_siesta.utils.structures import add_ghost_sites_to_structure
 from aiida_siesta.utils.xyz_utils import write_xyz_file_from_structure
 
-# pylint: disable=protected-access
-
 
 @calcfunction
 def parse_neb(retrieved, ref_structure):
@@ -222,6 +220,6 @@ class SiestaBaseNEBWorkChain(WorkChain):
 
 
 #    @classmethod
-#    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+#    def inputs_generator(cls):
 #        from aiida_siesta.utils.inputs_generators import BaseWorkChainInputsGenerator
 #        return BaseWorkChainInputsGenerator(cls)

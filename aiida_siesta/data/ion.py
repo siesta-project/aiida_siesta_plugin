@@ -73,7 +73,7 @@ class IonData(SinglefileData):
 
         return source
 
-    def set_file(self, source, filename=None):  #pylint: disable=arguments-differ,arguments-renamed
+    def set_file(self, source, filename=None):
         """
         Set the file into the class.
 
@@ -101,7 +101,7 @@ class IonData(SinglefileData):
         if parsed_data["mass"] is not None:
             self.base.attributes.set('mass', parsed_data["mass"])
 
-    def store(self, **kwargs):  # pylint: disable=arguments-differ
+    def store(self, **kwargs):
         """
         Store the node after some checks.
 
@@ -237,7 +237,7 @@ class IonData(SinglefileData):
         """
         return self.base.attributes.get('md5', None)
 
-    def get_content_ascii_format(self):  #pylint: disable=too-many-statements,too-many-branches,too-many-locals
+    def get_content_ascii_format(self):
         """
         From the content, write the old format (ascii) .ion file.
 

@@ -244,7 +244,7 @@ class BandgapWorkChain(WorkChain):
         self.out('band_gap_info', res_dict)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Call the input generator.
         """

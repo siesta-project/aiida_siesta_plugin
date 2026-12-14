@@ -10,10 +10,8 @@ from aiida_siesta.workflows.base import SiestaBaseWorkChain
 from aiida_siesta.workflows.iterate import SiestaIterator
 from aiida_siesta.workflows.simplex_basis import SimplexBasisOptimization
 
-# pylint: disable=protected-access
 
-
-def set_variables_in_pao_mod(ion_name, variables, n, l, pao_mod, global_splitnorm, charge_conf):  # noqa
+def set_variables_in_pao_mod(ion_name, variables, n, l, pao_mod, global_splitnorm, charge_conf):
     """
     Changes the pao_mod dictionary to include variables for optimization.
     """
@@ -68,8 +66,8 @@ def extract_pao_block(global_splitnorm, global_enrgyshift, charge_conf, **ions):
     card = "\n"
     for ion_name, ion in ions.items():
         pao_mod = ion.get_pao_modifier()
-        for n in pao_mod._gen_dict:  #pylint: disable=invalid-name
-            for l in pao_mod._gen_dict[n]:  # noqa
+        for n in pao_mod._gen_dict:
+            for l in pao_mod._gen_dict[n]:
                 if global_enrgyshift:
                     for z in pao_mod._gen_dict[n][l]:
                         pao_mod._gen_dict[n][l][z] = 0.0
@@ -123,8 +121,8 @@ def add_orbitals(orb_dict, **ions):
             to_change = [to_change]
         pao_mod = ion.get_pao_modifier()
         for orb in to_change:
-            n = int(orb[0])  #pylint: disable=invalid-name
-            l = orb[1]  # noqa
+            n = int(orb[0])
+            l = orb[1]
             z = int(orb[2])
             #In order to avoid the error "orbital not bound, need to set a radius explicitely"
             #We set the radius of the highest occupied l-1 shell. If not present l-2.
@@ -186,7 +184,7 @@ def validate_opt_schema(value, _):
             return "charge_confinement incompatible with global_energy_shift=True. Change `optimization_schema`."
 
 
-def validate_add_orbital(value, _):  #pylint: disable=too-many-return-statements
+def validate_add_orbital(value, _):
     """
     Validate the `add_orbital` input port.
 

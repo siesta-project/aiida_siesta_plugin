@@ -9,8 +9,6 @@ import numpy as np
 
 from .iterate_absclass import BaseIterator
 
-# pylint: disable=protected-access
-
 
 @calcfunction
 def generate_convergence_results(iteration_keys, used_values, target_values, converged, converged_index):
@@ -22,7 +20,6 @@ def generate_convergence_results(iteration_keys, used_values, target_values, con
     }
 
     if converged:
-        #pylint: disable=unnecessary-comprehension
         converged_parameters = DataFactory('core.dict')(
             dict={key: val for key, val in zip(iteration_keys, used_values[converged_index.value])}
         )
@@ -102,7 +99,7 @@ class BasicConverger(BaseIterator):
             diffs = abs(np.diff(target_values))
             below_thresh = np.where(diffs < self.ctx.inputs.threshold.value)[0]
 
-            converged = len(below_thresh) > 0  #pylint: disable=len-as-condition
+            converged = len(below_thresh) > 0
             if converged:
                 self.ctx.converged_index = below_thresh[0]
 

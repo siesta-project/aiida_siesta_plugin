@@ -98,7 +98,7 @@ class STMCalculation(CalcJob):
         spec.exit_code(102, 'ERROR_OUTPUT_PLOT_READ', message='The .STM file can not be read')
         spec.exit_code(102, 'ERROR_CREATION_STM_ARRAY', message='The array containing the STM data can not be produced')
 
-    def prepare_for_submission(self, folder):  # pylint: disable=too-many-statements,too-many-locals
+    def prepare_for_submission(self, folder):
         """
         Create the input files from the input nodes passed to this instance of the `CalcJob`.
 

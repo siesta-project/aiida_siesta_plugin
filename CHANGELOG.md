@@ -62,7 +62,10 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - New CI workflow: tests on Python 3.10-3.13 with the latest dependencies, plus one job with the
   oldest supported aiida-core (2.6), and a weekly scheduled run. The nightly build is removed.
 - New `tests` optional dependency group; `dev` includes it plus `pre-commit`.
-- pre-commit hooks updated to current versions; the pylint hook is removed for now.
+- pre-commit hooks updated to current versions.
+- `ruff check` replaces pylint (pyflakes and pycodestyle errors, pylint errors, unused `# noqa`;
+  config in `pyproject.toml`); yapf, isort, flynt and pydocstyle stay. The `[tool.pylint]` config
+  and all `# pylint: disable` comments are removed.
 - No more use of APIs deprecated in aiida-core 2.x: the plugin and its tests run without
   `AiidaDeprecationWarning`s.
 

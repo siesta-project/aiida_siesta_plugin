@@ -38,7 +38,7 @@ def internal_structure(structure, basis_dict=None):
     """
     tweaked = structure.clone()
     #Nedded for a bug? Investigate!
-    tweaked._internal_kind_tags = {}  # pylint: disable=protected-access
+    tweaked._internal_kind_tags = {}
 
     if basis_dict is not None:
         floating = basis_dict.get('floating_sites', None)
@@ -120,7 +120,7 @@ def validate_parameters(value, _):
                     "they belong to the `optical` input port."
                 )
                 warnings.warn(message)  #return message
-            if key in SiestaCalculation._aiida_blocked_keywords:  # pylint: disable=protected-access
+            if key in SiestaCalculation._aiida_blocked_keywords:
                 message = (
                     f"you can't specify explicitly the '{input_params.get_last_untranslated_key(key)}' flag " +
                     "in the input parameters."
@@ -389,7 +389,7 @@ class SiestaCalculation(CalcJob):
 
         return structure, basis_dict, floating_species_names, ion_or_pseudo
 
-    def prepare_for_submission(self, folder):  # pylint: disable=too-many-statements,too-many-locals,too-many-branches
+    def prepare_for_submission(self, folder):
         """
         Create the input files from the input nodes passed to this instance of the `CalcJob`.
 
@@ -750,7 +750,7 @@ class SiestaCalculation(CalcJob):
         return calcinfo
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Shortcut to call the input generator.
         """
