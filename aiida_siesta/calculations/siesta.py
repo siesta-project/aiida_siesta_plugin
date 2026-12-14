@@ -643,12 +643,12 @@ class SiestaCalculation(CalcJob):
             # Basis set info is processed just like the general parameters section.
             if basis_dict:  #It migh also be empty dict. In such case we do not write.
                 infile.write("#\n# -- Basis Set Info follows\n#\n")
-                for k, v in basis_dict.items():
+                for k, v in sorted(basis_dict.items()):
                     infile.write(f"{k} {v}\n")
             # Optical properties info.
             if optical is not None:
                 infile.write("#\n# -- Optical properties Info follows\n#\n")
-                for k, v in optical_dict.items():
+                for k, v in sorted(optical_dict.items()):
                     infile.write(f"{k} {v}\n")
             # Write previously generated cards now
             infile.write("#\n# -- Structural Info follows\n#\n")
@@ -675,7 +675,7 @@ class SiestaCalculation(CalcJob):
             # Generate a 'config.lua' file with Lua syntax
             with open(lua_config_filename, 'w', encoding='utf8') as f_lua:
                 f_lua.write("--- Lua script parameters \n")
-                for k, v in lua_parameters.get_dict().items():
+                for k, v in sorted(lua_parameters.get_dict().items()):
                     if isinstance(v, str):
                         f_lua.write(f'{k} = "{v}\"\n')
                     else:
