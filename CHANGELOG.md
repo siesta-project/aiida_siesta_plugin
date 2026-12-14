@@ -18,6 +18,7 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
+- Tests use the `aiida.tools.pytest_fixtures` fixtures and no longer need PostgreSQL or RabbitMQ.
 
 
 ## v2.0.0

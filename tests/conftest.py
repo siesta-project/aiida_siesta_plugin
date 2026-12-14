@@ -9,11 +9,10 @@ import io
 import os
 
 import pytest
-import six
 
-pytest_plugins = ['aiida.manage.tests.pytest_fixtures']  # pylint: disable=invalid-name
-#Here there is aiida_profile, aiida_localhost
-#Strange way to call it, it is the way of pytest https://docs.pytest.org/en/latest/plugins.html
+# Provides `aiida_profile` (a temporary `core.sqlite_dos` profile without broker, so no services are needed),
+# `aiida_localhost` and other fixtures (aiida-core >= 2.6).
+pytest_plugins = ['aiida.tools.pytest_fixtures']  # pylint: disable=invalid-name
 
 @pytest.fixture(scope='function')
 def fixture_sandbox():
@@ -33,11 +32,13 @@ def fixture_localhost(aiida_localhost):
 
 @pytest.fixture
 def fixture_code(fixture_localhost):
-    """Return a `Code` instance configured to run calculations of given entry point on localhost `Computer`."""
+    """Return an `InstalledCode` configured to run calculations of given entry point on localhost `Computer`."""
 
     def _fixture_code(entry_point_name):
-        from aiida.orm import Code
-        return Code(input_plugin_name=entry_point_name, remote_computer_exec=[fixture_localhost, '/bin/true'])
+        from aiida.orm import InstalledCode
+        return InstalledCode(
+            computer=fixture_localhost, filepath_executable='/bin/true', default_calc_job_plugin=entry_point_name
+        )
 
     return _fixture_code
 
@@ -89,7 +90,7 @@ def generate_calc_job_node():
     def flatten_inputs(inputs, prefix=''):
         """Flatten inputs recursively like :meth:`aiida.engine.processes.process::Process._flatten_inputs`."""
         flat_inputs = []
-        for key, value in six.iteritems(inputs):
+        for key, value in inputs.items():
             if isinstance(value, collections.abc.Mapping):
                 flat_inputs.extend(flatten_inputs(value, prefix=prefix + key + '__'))
             else:
@@ -120,7 +121,7 @@ def generate_calc_job_node():
         node.set_option('max_wallclock_seconds', 1800)
 
         if attributes:
-            node.set_attribute_many(attributes)
+            node.base.attributes.set_many(attributes)
 
         #What inputs do we need? I don't think it checks the mandatory inputs,
         #for instance the pseudo is not defined in quantum espresso.
@@ -128,7 +129,7 @@ def generate_calc_job_node():
         if inputs:
             for link_label, input_node in flatten_inputs(inputs):
                 input_node.store()
-                node.add_incoming(input_node, link_type=LinkType.INPUT_CALC, link_label=link_label)
+                node.base.links.add_incoming(input_node, link_type=LinkType.INPUT_CALC, link_label=link_label)
 
         node.store()
 
@@ -140,11 +141,11 @@ def generate_calc_job_node():
 
             retrieved = orm.FolderData()
             retrieved.put_object_from_tree(filepath)
-            retrieved.add_incoming(node, link_type=LinkType.CREATE, link_label='retrieved')
+            retrieved.base.links.add_incoming(node, link_type=LinkType.CREATE, link_label='retrieved')
             retrieved.store()
 
             remote_folder = orm.RemoteData(computer=computer, remote_path='/tmp')
-            remote_folder.add_incoming(node, link_type=LinkType.CREATE, link_label='remote_folder')
+            remote_folder.base.links.add_incoming(node, link_type=LinkType.CREATE, link_label='remote_folder')
             remote_folder.store()
 
         return node
@@ -261,7 +262,7 @@ def generate_psml_fam(generate_psml_data):
 
         #from aiida_siesta.groups.pseudos import PsmlFamily
 
-        group, created = PseudoPotentialFamily.objects.get_or_create(fam_name)
+        group, created = PseudoPotentialFamily.collection.get_or_create(fam_name)
         psml = generate_psml_data(element)
         psml.store()
         group.add_nodes([psml])
@@ -389,7 +390,7 @@ def generate_path_object():
 
         path_object = TrajectoryData(image_structure_list)
         if kinds:
-            path_object.set_attribute('kinds', _kinds_raw)
+            path_object.base.attributes.set('kinds', _kinds_raw)
 
         return path_object
 
@@ -430,7 +431,7 @@ def generate_remote_data():
             creator = CalcJobNode(computer=computer, process_type=entry_point)
             creator.set_option('resources', {'num_machines': 1, 'num_mpiprocs_per_machine': 1})
             #creator.set_attribute('prefix', 'aiida')
-            remote.add_incoming(creator, link_type=LinkType.CREATE, link_label='remote_folder')
+            remote.base.links.add_incoming(creator, link_type=LinkType.CREATE, link_label='remote_folder')
             creator.store()
 
         return remote
@@ -467,7 +468,7 @@ def generate_wc_job_node():
     def flatten_inputs(inputs, prefix=''):
         """Flatten inputs recursively like :meth:`aiida.engine.processes.process::Process._flatten_inputs`."""
         flat_inputs = []
-        for key, value in six.iteritems(inputs):
+        for key, value in inputs.items():
             if isinstance(value, collections.abc.Mapping):
                 flat_inputs.extend(flatten_inputs(value, prefix=prefix + key + '__'))
             else:
@@ -492,7 +493,7 @@ def generate_wc_job_node():
         if inputs:
             for link_label, input_node in flatten_inputs(inputs):
                 input_node.store()
-                node.add_incoming(input_node, link_type=LinkType.INPUT_WORK, link_label=link_label)
+                node.base.links.add_incoming(input_node, link_type=LinkType.INPUT_WORK, link_label=link_label)
 
         node.store()
 
