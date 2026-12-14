@@ -24,6 +24,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - `IonData.get_orbitals` now keeps the cutoff radii stored in the ion file. Before, sisl
   re-estimated them from the tail of the radial functions, which gave radii up to a few
   percent smaller (e.g. 3.999 instead of 4.053 Ang for the Si 3d polarization orbital).
+- `IonData.get_orbitals` no longer writes, and then deletes, a `tmp.ion.xml` file in the current
+  working directory, which overwrote any file of that name and failed in read-only directories.
 
 ### Documentation and examples
 - Examples and docs use current AiiDA calls (`load_group`, `load_code`, `Dict` item access,

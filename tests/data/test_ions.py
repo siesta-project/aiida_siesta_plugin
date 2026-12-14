@@ -127,6 +127,18 @@ def test_get_orbitals(generate_ion_data):
     assert isinstance(orbit_list[0],SislAtomicOrbital)
 
 
+def test_get_orbitals_leaves_cwd_untouched(generate_ion_data, tmp_path, monkeypatch):
+    """
+    `get_orbitals` must not create, overwrite or delete files in the current working directory.
+    """
+    ion = generate_ion_data('Si')
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'tmp.ion.xml').write_text('user file')
+    assert len(ion.get_orbitals()) == 18
+    assert [f.name for f in tmp_path.iterdir()] == ['tmp.ion.xml']
+    assert (tmp_path / 'tmp.ion.xml').read_text() == 'user file'
+
+
 def test_analyze_basis_specs(generate_ion_data):
     """
     Test the method hidden _analyze_basis_specs
