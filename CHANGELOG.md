@@ -10,6 +10,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - Support for aiida-core up to 2.9, including profiles created with `verdi presto`
   (SQLite storage, no PostgreSQL or RabbitMQ needed).
 - Added a flag in the `lua` input namespace to control whether `MD.TypeOfRun` is set to Lua.
+- The `code` inputs of `SiestaCalculation` and `STMCalculation`, and `stm_code` of `SiestaSTMWorkChain`,
+  accept any AiiDA code (`AbstractCode`: installed, portable or containerized), not only the legacy `Code`.
 
 ### Changes
 - The basis-set and optical sections of the fdf input file and the Lua `config.lua` file
@@ -30,6 +32,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   oldest supported aiida-core (2.6), and a weekly scheduled run. The nightly build is removed.
 - New `tests` optional dependency group; `dev` includes it plus `pre-commit`.
 - pre-commit hooks updated to current versions; the pylint hook is removed for now.
+- No more use of APIs deprecated in aiida-core 2.x: the plugin and its tests run without
+  `AiidaDeprecationWarning`s.
 
 
 ## v2.0.0

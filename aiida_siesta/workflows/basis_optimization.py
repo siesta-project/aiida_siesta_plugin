@@ -332,8 +332,8 @@ class BasisOptimizationWorkChain(WorkChain):
         """
         Run an extra calculation adding orbitals specified in `add_orbital` input.
         """
-        if "ion_files" in self.ctx.good_sizes_calc.get_outgoing().nested():
-            ions = self.ctx.good_sizes_calc.get_outgoing().nested()["ion_files"]
+        if "ion_files" in self.ctx.good_sizes_calc.base.links.get_outgoing().nested():
+            ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
 
         pao_block = add_orbitals(self.inputs.add_orbital.get_dict(), **ions)
 
@@ -384,8 +384,8 @@ class BasisOptimizationWorkChain(WorkChain):
         """
         Run the SimplexBasisOptimization according to the rules in `optimization_schema`.
         """
-        if "ion_files" in self.ctx.good_sizes_calc.get_outgoing().nested():
-            ions = self.ctx.good_sizes_calc.get_outgoing().nested()["ion_files"]
+        if "ion_files" in self.ctx.good_sizes_calc.base.links.get_outgoing().nested():
+            ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
 
         global_enrgyshift = self.inputs.optimization_schema.global_energy_shift.value
         global_splitnorm = self.inputs.optimization_schema.global_split_norm.value
@@ -400,7 +400,7 @@ class BasisOptimizationWorkChain(WorkChain):
             translated_dict = FDFDict(new_basis.get_dict())
             for key in translated_dict:
                 if key in ("paosplitnorm", "paoenergyshift"):
-                    new_basis.attributes.pop(translated_dict.get_last_untranslated_key(key), None)
+                    new_basis.base.attributes.delete(translated_dict.get_last_untranslated_key(key))
             new_basis.update_dict(basis_dict)
         else:
             new_basis = orm.Dict(dict=basis_dict)
@@ -428,6 +428,6 @@ class BasisOptimizationWorkChain(WorkChain):
 
         opt_for_basis_wc = orm.load_node(self.ctx.simplex_run.outputs.optimal_process_uuid.value)
 
-        opt_basis = opt_for_basis_wc.get_outgoing(node_class=orm.WorkChainNode).one().node.inputs.basis
+        opt_basis = opt_for_basis_wc.base.links.get_outgoing(node_class=orm.WorkChainNode).one().node.inputs.basis
 
         self.out("optimal_basis_block", opt_basis)

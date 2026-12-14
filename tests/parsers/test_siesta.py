@@ -37,7 +37,7 @@ def test_siesta_default(aiida_profile, fixture_localhost, generate_calc_job_node
     assert calcfunction.exception is None
     assert calcfunction.is_finished_ok
     assert calcfunction.exit_message is None
-    assert not orm.Log.objects.get_logs_for(node)
+    assert not orm.Log.collection.get_logs_for(node)
     assert 'forces_and_stress' in results
     assert 'output_parameters' in results
     assert 'output_structure' in results
@@ -46,7 +46,7 @@ def test_siesta_default(aiida_profile, fixture_localhost, generate_calc_job_node
     assert 'Si_bond' in results['ion_files']
 
     data_regression.check({
-        'forces_and_stress': results['forces_and_stress'].attributes,
+        'forces_and_stress': results['forces_and_stress'].base.attributes.all,
         'output_parameters': results['output_parameters'].get_dict()
     })
 
@@ -81,7 +81,7 @@ def test_siesta_no_ion(aiida_profile, fixture_localhost, generate_calc_job_node,
     assert calcfunction.exception is None
     assert calcfunction.is_finished_ok
     assert calcfunction.exit_message is None
-    log = orm.Log.objects.get_logs_for(node)
+    log = orm.Log.collection.get_logs_for(node)
     assert len(log) == 3
     sum_strings = log[0].message + log[1].message + log[2].message
     assert "no ion file retrieved for Si_bond" in sum_strings
@@ -92,7 +92,7 @@ def test_siesta_no_ion(aiida_profile, fixture_localhost, generate_calc_job_node,
     node = generate_calc_job_node(entry_point_calc_job, fixture_localhost, name, inputs, attributes)
     parser = generate_parser(entry_point_parser)
     results, calcfunction = parser.parse_from_node(node, store_provenance=False)
-    log = orm.Log.objects.get_logs_for(node)
+    log = orm.Log.collection.get_logs_for(node)
     assert len(log) == 0
 
 
@@ -131,16 +131,16 @@ def test_siesta_bandspoints(aiida_profile, fixture_localhost, generate_calc_job_
     assert calcfunction.exception is None
     assert calcfunction.is_finished_ok
     assert calcfunction.exit_message is None
-    assert not orm.Log.objects.get_logs_for(node)
+    assert not orm.Log.collection.get_logs_for(node)
     assert 'forces_and_stress' in results
     assert 'output_parameters' in results
     assert 'output_structure' in results
     assert 'bands' in results
 
     data_regression.check({
-        'forces_and_stress': results['forces_and_stress'].attributes,
+        'forces_and_stress': results['forces_and_stress'].base.attributes.all,
         'output_parameters': results['output_parameters'].get_dict(),
-        'bands': results['bands'].attributes
+        'bands': results['bands'].base.attributes.all
     })
 
 
@@ -179,16 +179,16 @@ def test_siesta_optical(aiida_profile, fixture_localhost, generate_calc_job_node
     assert calcfunction.exception is None
     #assert calcfunction.is_finished_ok
     assert calcfunction.exit_message is None
-    assert not orm.Log.objects.get_logs_for(node)
+    assert not orm.Log.collection.get_logs_for(node)
     assert 'forces_and_stress' in results
     assert 'output_parameters' in results
     assert 'output_structure' in results
     assert 'optical_eps2' in results
 
     #data_regression.check({
-    #    'forces_and_stress': results['forces_and_stress'].attributes,
+    #    'forces_and_stress': results['forces_and_stress'].base.attributes.all,
     #    'output_parameters': results['output_parameters'].get_dict(),
-    #    'bands': results['bands'].attributes
+    #    'bands': results['bands'].base.attributes.all
     #})
 
 
@@ -223,14 +223,14 @@ def test_siesta_empty_messages(aiida_profile, fixture_localhost, generate_calc_j
     assert calcfunction.exception is None
     assert not calcfunction.is_finished_ok
     assert calcfunction.exit_message == 'Statement "Job completed" not detected, unknown error'
-    logs = orm.Log.objects.get_logs_for(node)[0]
+    logs = orm.Log.collection.get_logs_for(node)[0]
     assert "Job completed" in logs.message
     assert 'forces_and_stress' in results
     assert 'output_parameters' in results
     assert 'output_structure' in results
 
     data_regression.check({
-        'forces_and_stress': results['forces_and_stress'].attributes,
+        'forces_and_stress': results['forces_and_stress'].base.attributes.all,
         'output_parameters': results['output_parameters'].get_dict()
     })
 
@@ -264,7 +264,7 @@ def test_siesta_no_scf_conv(aiida_profile, fixture_localhost, generate_calc_job_
     assert calcfunction.exception is None
     assert not calcfunction.is_finished_ok
     assert calcfunction.exit_message == 'Calculation did not reach scf convergence!'
-    logs = orm.Log.objects.get_logs_for(node)
+    logs = orm.Log.collection.get_logs_for(node)
     for log in logs:
         if "SCF_NOT_CONV" in log.message:
             mylog=log
@@ -304,7 +304,7 @@ def test_siesta_no_geom_conv(aiida_profile, fixture_localhost, generate_calc_job
     assert calcfunction.exception is None
     assert not calcfunction.is_finished_ok
     assert calcfunction.exit_message == 'Calculation did not reach geometry convergence!'
-    logs = orm.Log.objects.get_logs_for(node)
+    logs = orm.Log.collection.get_logs_for(node)
     for log in logs:
         if "GEOM_NOT_CONV" in log.message:
             mylog=log
@@ -313,7 +313,7 @@ def test_siesta_no_geom_conv(aiida_profile, fixture_localhost, generate_calc_job
     assert 'output_structure' in results
 
     data_regression.check({
-        'output_structure': results['output_structure'].attributes,
+        'output_structure': results['output_structure'].base.attributes.all,
         'output_parameters': results['output_parameters'].get_dict()
         })
 
@@ -459,14 +459,14 @@ def test_basis_entalpies(aiida_profile, fixture_localhost, generate_calc_job_nod
     assert not calcfunction.is_finished_ok
 
     assert calcfunction.exit_message == 'Statement "Job completed" not detected, unknown error'
-    logs = orm.Log.objects.get_logs_for(node)[0]
+    logs = orm.Log.collection.get_logs_for(node)[0]
     assert "Job completed" in logs.message
     assert 'forces_and_stress' in results
     assert 'output_parameters' in results
     assert 'output_structure' in results
 
     data_regression.check({
-        'forces_and_stress': results['forces_and_stress'].attributes,
+        'forces_and_stress': results['forces_and_stress'].base.attributes.all,
         'output_parameters': results['output_parameters'].get_dict()
     })
 

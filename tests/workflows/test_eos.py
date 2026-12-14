@@ -79,13 +79,13 @@ def test_results(aiida_profile, generate_workchain_eos,
         basewc.set_exit_status(ExitCode(0).status)
         out_par = orm.Dict(dict={"E_KS":values[ind],"E_KS_units":"eV"})
         out_par.store()
-        out_par.add_incoming(basewc, link_type=LinkType.RETURN, link_label='output_parameters')
+        out_par.base.links.add_incoming(basewc, link_type=LinkType.RETURN, link_label='output_parameters')
         process._analyze_process(basewc)
         process.next_step()
 
     assert isinstance(process.ctx.collectwcinfo[-1], orm.Dict)
-    assert "en" in process.ctx.collectwcinfo[-1].attributes
-    assert "vol" in process.ctx.collectwcinfo[-1].attributes
+    assert "en" in process.ctx.collectwcinfo[-1].keys()
+    assert "vol" in process.ctx.collectwcinfo[-1].keys()
     assert process.ctx.collectwcinfo[-1]["en_units"] == 'eV/atom'
     assert process.ctx.collectwcinfo[-1]["vol_units"] == 'ang^3/atom'
 

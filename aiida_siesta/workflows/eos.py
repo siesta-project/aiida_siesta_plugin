@@ -93,7 +93,7 @@ def rescale(structure, scale):
     the_ase = structure.get_ase()
     new_ase = the_ase.copy()
     new_ase.set_cell(the_ase.get_cell() * pow(float(scale), 1 / 3), scale_atoms=True)
-    new_structure = DataFactory('structure')(ase=new_ase)
+    new_structure = DataFactory('core.structure')(ase=new_ase)
 
     return new_structure
 
@@ -220,14 +220,14 @@ class EqOfStateFixedCellShape(BaseIterator):
 
         spec.output(
             'results_dict',
-            valid_type=DataFactory("dict"),
+            valid_type=DataFactory('core.dict'),
             required=True,
             help="Containing the calculated E(V) data and, if the fit is sucessfull, "
             "the resulting fit parameters"
         )
         spec.output(
             'equilibrium_structure',
-            valid_type=DataFactory("structure"),
+            valid_type=DataFactory('core.structure'),
             required=False,
             help="Equilibrium volume structure. Returned only if the fit is succesfull"
         )
@@ -281,7 +281,7 @@ class EqOfStateFixedCellShape(BaseIterator):
 
         self.out('results_dict', res_dict)
 
-        if "fit_res" in res_dict.attributes:
+        if "fit_res" in res_dict.keys():
             self.report('Birch-Murnaghan fit was succesfull, creating the equilibrium structure output node')
             eq_structure = scale_to_vol(self.ctx.inputs.structure, Float(res_dict["fit_res"]["Vo(ang^3/atom)"]))
             self.out('equilibrium_structure', eq_structure)

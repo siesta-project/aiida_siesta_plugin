@@ -23,7 +23,7 @@ def generate_convergence_results(iteration_keys, used_values, target_values, con
 
     if converged:
         #pylint: disable=unnecessary-comprehension
-        converged_parameters = DataFactory('dict')(
+        converged_parameters = DataFactory('core.dict')(
             dict={key: val for key, val in zip(iteration_keys, used_values[converged_index.value])}
         )
 
@@ -316,7 +316,7 @@ class SequentialConverger(BaseIterator):
         """
         Return the results.
         """
-        self.out('converged_parameters', DataFactory('dict')(dict=self.ctx.already_converged).store())
+        self.out('converged_parameters', DataFactory('core.dict')(dict=self.ctx.already_converged).store())
 
         #Create and return a list of parameters that did not converge. We compare
         #the iterate_over input and the self.ctx.already_converged. Both contains
@@ -327,7 +327,7 @@ class SequentialConverger(BaseIterator):
         # Find those that have not converged (while removing duplicates)
         unconv_list = list(set(all_parameters).difference(self.ctx.already_converged))
         if unconv_list:
-            self.out('unconverged_parameters', DataFactory('list')(list=unconv_list).store())
+            self.out('unconverged_parameters', DataFactory('core.list')(list=unconv_list).store())
 
         if "last_target_value" in self.ctx:
             self.out('converged_target_value', self.ctx.last_target_value)

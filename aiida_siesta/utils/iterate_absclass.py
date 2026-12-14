@@ -366,7 +366,7 @@ class BaseIterator(WorkChain):
                     )
                 iterate_over[key] = cls._values_list_serializer(val)
 
-            iterate_over = DataFactory('dict')(dict=iterate_over)
+            iterate_over = DataFactory('core.dict')(dict=iterate_over)
 
         return iterate_over
 
@@ -493,7 +493,7 @@ class BaseIterator(WorkChain):
         if cls._iterate_over_port:
             spec.input(
                 "iterate_over",
-                valid_type=DataFactory('dict'),
+                valid_type=DataFactory('core.dict'),
                 serializer=cls._iterate_input_serializer,
                 help='''A dictionary where each key is the name of a parameter we want to iterate
                 over (str) and each value is a list with all the values to iterate over for

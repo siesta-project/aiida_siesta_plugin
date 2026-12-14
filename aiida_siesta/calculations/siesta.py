@@ -133,7 +133,7 @@ def validate_kpoints(value, _):
     Validate kpoints input port. Checks that the mesh is set.
     """
     if value:
-        mesh = value.get_attribute("mesh", None)
+        mesh = value.base.attributes.get("mesh", None)
         if mesh is None:
             return "kpoints sampling for scf must be given in mesh form, use `set_kpoints_mesh`."
 
@@ -160,7 +160,7 @@ def bandskpoints_warnings(value):
         input_params = FDFDict(value["parameters"].get_dict())
         # We send a warning if user set a cell in `bandskpoints` and this cell is not the input cell.
         # This cell is anyway ignored since the inputs or output structure are used for the kpoints path.
-        kpcell = bandskpoints.get_attribute("cell", None)
+        kpcell = bandskpoints.base.attributes.get("cell", None)
         if kpcell:
             if kpcell != value["structure"].cell:
                 warnings.warn('The cell set in `bandskpoints` is ignored! Overridden by output or input structure.')
@@ -271,7 +271,7 @@ class SiestaCalculation(CalcJob):
         super().define(spec)
 
         # Input nodes
-        spec.input('code', valid_type=orm.Code, help='Input code')
+        spec.input('code', valid_type=orm.AbstractCode, help='Input code')
         spec.input(
             'optical',
             valid_type=orm.Dict,

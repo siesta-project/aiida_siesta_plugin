@@ -38,7 +38,7 @@ def test_ions_validators(generate_ion_data):
 
     ion = generate_ion_data('Si')
 
-    ion.attributes["element"] = "new_name"
+    ion.base.attributes.set("element", "new_name")
     assert ion.is_stored == False
     assert ion.element == "new_name"
     with pytest.raises(StoringNotAllowed):
@@ -46,7 +46,7 @@ def test_ions_validators(generate_ion_data):
 
     ion = generate_ion_data('Si')
 
-    ion.attributes["md5"] = "weee"
+    ion.base.attributes.set("md5", "weee")
     assert ion.is_stored == False
     assert ion.md5 == "weee"
     with pytest.raises(StoringNotAllowed):
@@ -54,7 +54,7 @@ def test_ions_validators(generate_ion_data):
 
     ion = generate_ion_data('Si')
 
-    ion.attributes["atomic_number"] = 22
+    ion.base.attributes.set("atomic_number", 22)
     assert ion.is_stored == False
     assert ion.atomic_number == 22
     with pytest.raises(StoringNotAllowed):
@@ -62,7 +62,7 @@ def test_ions_validators(generate_ion_data):
 
     ion = generate_ion_data('Si')
 
-    ion.attributes["name"] = "namee"
+    ion.base.attributes.set("name", "namee")
     assert ion.is_stored == False
     assert ion.name == "namee"
     with pytest.raises(StoringNotAllowed):

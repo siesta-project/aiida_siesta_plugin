@@ -28,11 +28,11 @@ def test_stm_default(aiida_profile, fixture_localhost, generate_calc_job_node,
 
     assert calcfunction.is_finished, calcfunction.exception
     assert calcfunction.is_finished_ok, calcfunction.exit_message
-    assert not orm.Log.objects.get_logs_for(node)
+    assert not orm.Log.collection.get_logs_for(node)
     assert 'stm_array' in results
     assert 'output_parameters' in results
 
     data_regression.check({
-        'stm_array': results['stm_array'].attributes,
-        'output_parameters': results['output_parameters'].attributes,
+        'stm_array': results['stm_array'].base.attributes.all,
+        'output_parameters': results['output_parameters'].base.attributes.all,
     })

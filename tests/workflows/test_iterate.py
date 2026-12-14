@@ -70,4 +70,4 @@ def test_setup_next_step_smooth_run(aiida_profile, generate_workchain_iterate):
 
     assert len(process.ctx.used_values) == 2
     assert "structure" in process.ctx.last_inputs
-    assert "pao" in process.ctx.last_inputs["basis"].attributes
+    assert "pao" in process.ctx.last_inputs["basis"].keys()

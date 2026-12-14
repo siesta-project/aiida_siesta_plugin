@@ -85,7 +85,7 @@ def test_base(aiida_profile, fixture_sandbox, generate_calc_job,
 #    fake_remote_path=os.path.join(basepath, 'fixtures', 'restart')
 #    fake_remote_folder = orm.RemoteData(computer=fixture_localhost, remote_path=fake_remote_path)
 #
-#    #remote_folder.add_incoming(node, link_type=LinkType.CREATE, link_label='remote_folder')
+#    #remote_folder.base.links.add_incoming(node, link_type=LinkType.CREATE, link_label='remote_folder')
 #    #remote_folder.store()
 #
 #    inputs = {
@@ -152,16 +152,16 @@ def test_validators(aiida_profile, fixture_sandbox, generate_calc_job,
     inputs["structure"] = structure
 
     # Test the parameters validator
-    parameters.set_attribute('system-name',"whatever")
+    parameters.base.attributes.set('system-name',"whatever")
     inputs["parameters"] = parameters.clone()
     with pytest.raises(ValueError):
         calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
-    parameters.delete_attribute('system-name')
-    parameters.set_attribute('pao-sp',"whatever")
+    parameters.base.attributes.delete('system-name')
+    parameters.base.attributes.set('pao-sp',"whatever")
     inputs["parameters"] = parameters.clone()
     with pytest.raises(ValueError):
         calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
-    parameters.delete_attribute('pao-sp')
+    parameters.base.attributes.delete('pao-sp')
     inputs["parameters"] = parameters.clone()
 
     # Test the kpoints validator

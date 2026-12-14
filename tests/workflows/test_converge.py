@@ -84,7 +84,7 @@ def test_analyze_process(aiida_profile, generate_workchain_converge,
     basewc.set_exit_status(ExitCode(0).status)
     out_par = orm.Dict(dict={"E_KS":1111,"E_KS_units":"eV"})
     out_par.store()
-    out_par.add_incoming(basewc, link_type=LinkType.RETURN, link_label='output_parameters')
+    out_par.base.links.add_incoming(basewc, link_type=LinkType.RETURN, link_label='output_parameters')
 
     assert len(process.ctx.target_values) == 0
 
@@ -138,9 +138,9 @@ def test_sequential(aiida_profile, generate_workchain_seq_converger, generate_wc
     out_conv.store()
     val_conv = orm.Float(1)
     val_conv.store()
-    out_par.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_parameters')
-    out_conv.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
-    val_conv.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_target_value')
+    out_par.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_parameters')
+    out_conv.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
+    val_conv.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged_target_value')
 
     process.ctx.last_inputs = AttributeDict({})
 
@@ -149,8 +149,8 @@ def test_sequential(aiida_profile, generate_workchain_seq_converger, generate_wc
     assert process.ctx.already_converged == {"test_par_1":1111,"test_par_2":"eV"}
     assert process.ctx.last_target_value == val_conv
     assert "parameters" in process.ctx.last_inputs
-    assert "test_par_1" in process.ctx.last_inputs.parameters.attributes
-    assert process.ctx.last_inputs.parameters.attributes["test_par_2"] == "eV"
+    assert "test_par_1" in process.ctx.last_inputs.parameters.keys()
+    assert process.ctx.last_inputs.parameters["test_par_2"] == "eV"
 
 
 
@@ -174,7 +174,7 @@ def test_sequential_not_conv(aiida_profile, generate_workchain_seq_converger, ge
     convergerwc.set_exit_status(ExitCode(0).status)
     out_conv = orm.Bool(False)
     out_conv.store()
-    out_conv.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
+    out_conv.base.links.add_incoming(convergerwc, link_type=LinkType.RETURN, link_label='converged')
 
     process.ctx.last_inputs = AttributeDict({"parameters":{"yo":"yo"}})
 
