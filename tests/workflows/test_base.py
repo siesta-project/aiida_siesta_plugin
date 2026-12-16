@@ -199,6 +199,25 @@ def test_handle_error_scf_not_conv(aiida_profile, generate_workchain_base):
     #assert result == PwBaseWorkChain.exit_codes.ERROR_UNRECOVERABLE_FAILURE
 
 
+def test_handle_error_out_of_time(aiida_profile, generate_workchain_base):
+    """
+    Test `SiestaBaseWorkChain.handle_error_out_of_time`: restart from the remote folder of the calculation.
+    """
+    process = generate_workchain_base(exit_code=SiestaCalculation.exit_codes.OUT_OF_TIME)
+    process.setup()
+    process.prepare_inputs()
+
+    calculation = process.ctx.children[-1]
+    out_par = orm.Dict(dict={"variable_geometry": False})
+    out_par.base.links.add_incoming(calculation, link_type=LinkType.CREATE, link_label='output_parameters')
+    out_par.store()
+
+    result = process.handle_error_out_of_time(calculation)
+    assert isinstance(result, ProcessHandlerReport)
+    assert result.do_break
+    assert process.ctx.inputs['parent_calc_folder'].uuid == calculation.outputs.remote_folder.uuid
+
+
 def test_handle_error_basis_pol(aiida_profile, generate_workchain_base):
     """
     Test `SiestaBaseWorkChain.handle_error_basis_pol`.

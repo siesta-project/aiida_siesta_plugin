@@ -16,6 +16,13 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   455 (`XML_PARSE_FAIL`) and 456 (`OUT_PARSE_FAIL`). These and 350 (`UNEXPECTED_TERMINATION`) mark the
   calculation as invalid for caching. If the XML file is corrupted, the final structure is read from the
   `.XV` file, which is now retrieved as a temporary file (#132, A. Kole).
+- New exit code 457 (`OUT_OF_TIME`): SIESTA stopped because it reached the time limit, which the plugin
+  passes to it from `max_wallclock_seconds`. Before, such runs ended with 450 or 451, from the SCF or
+  geometry warning that SIESTA writes first. `SiestaBaseWorkChain` restarts them from where they stopped,
+  as before, and now says why.
+- When SIESTA stops with an error the parser does not know (exit code 350, `UNEXPECTED_TERMINATION`),
+  the exit message now quotes SIESTA's `FATAL` lines.
+- `SiestaBaseNEBWorkChain` reports the exit status and message of a failed NEB calculation.
 
 ### Changes
 - Calculations without a `parent_calc_folder` now write `DM.UseSaveDM F` explicitly: SIESTA 5 reads a

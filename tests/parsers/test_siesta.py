@@ -541,3 +541,48 @@ def test_is_polarization_problem(aiida_profile):
     out = "POLARIZATION: Iteration to find the polarization does not converge.\n"
     assert is_polarization_problem(_folder_with_out(out), 'aiida.out')
     assert not is_polarization_problem(_folder_with_out("siesta: Final energy\n"), 'aiida.out')
+
+
+@pytest.mark.parametrize('name', ['out_of_time_geom', 'out_of_time_scf'])
+def test_siesta_out_of_time(aiida_profile, fixture_localhost, generate_calc_job_node,
+    generate_parser, generate_structure, name):
+    """
+    SIESTA stopped at `maxwalltime` ("FATAL: OUT_OF_TIME"), at the end of a geometry step or during an SCF
+    cycle. The MESSAGES files are from SIESTA 5.4.2. A GEOM_NOT_CONV or SCF_NOT_CONV warning comes first in
+    MESSAGES, but the exit code is OUT_OF_TIME.
+    """
+    from aiida_siesta.calculations.siesta import SiestaCalculation
+
+    inputs = AttributeDict({'structure': generate_structure()})
+    attributes = AttributeDict({'input_filename': 'aiida.fdf', 'output_filename': 'aiida.out', 'prefix': 'aiida'})
+
+    node = generate_calc_job_node('siesta.siesta', fixture_localhost, name, inputs, attributes)
+    parser = generate_parser('siesta.parser')
+    results, calcfunction = parser.parse_from_node(node, store_provenance=False)
+
+    assert calcfunction.is_finished
+    assert calcfunction.exception is None
+    assert calcfunction.exit_status == SiestaCalculation.exit_codes.OUT_OF_TIME.status
+    assert 'output_parameters' in results
+    # Only the geometry fixture comes from a relaxation.
+    assert ('output_structure' in results) == (name == 'out_of_time_geom')
+
+
+def test_siesta_unknown_fatal(aiida_profile, fixture_localhost, generate_calc_job_node,
+    generate_parser, generate_structure):
+    """
+    SIESTA stopped with a FATAL error that the parser does not know. The exit message (350) quotes it.
+    The MESSAGES file is from SIESTA 5.4.2 with an invalid `MD.TypeOfRun`.
+    """
+    inputs = AttributeDict({'structure': generate_structure()})
+    attributes = AttributeDict({'input_filename': 'aiida.fdf', 'output_filename': 'aiida.out', 'prefix': 'aiida'})
+
+    node = generate_calc_job_node('siesta.siesta', fixture_localhost, 'unknown_fatal', inputs, attributes)
+    parser = generate_parser('siesta.parser')
+    _, calcfunction = parser.parse_from_node(node, store_provenance=False)
+
+    assert calcfunction.exit_status == 350
+    assert calcfunction.exit_message == (
+        'Statement "Job completed" not detected, SIESTA error: '
+        'FATAL: Invalid Option selected - value of MD.TypeOfRun not recognised'
+    )

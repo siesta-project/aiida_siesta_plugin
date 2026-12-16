@@ -182,6 +182,28 @@ class SiestaBaseWorkChain(BaseRestartWorkChain):
 
         return ProcessHandlerReport(do_break=True)
 
+    @process_handler(priority=75, exit_codes=_proc_exit_cod.OUT_OF_TIME)
+    def handle_error_out_of_time(self, node):
+        """
+        SIESTA stopped at the time limit (`max_wallclock_seconds`). Restart from where it stopped.
+
+        The time limit is not changed: each run makes progress, and `max_iterations` bounds the restarts.
+        """
+
+        self.report(
+            f'SiestaCalculation<{node.pk}> stopped at the time limit (max_wallclock_seconds); '
+            'restarting from where it stopped'
+        )
+
+        # Continue from the last geometry, if the calculation produced one.
+        if node.outputs.output_parameters.get("variable_geometry") and "output_structure" in node.outputs:
+            self.ctx.inputs['structure'] = node.outputs.output_structure
+
+        # The presence of `parent_calc_folder` triggers the real restart, so we add it.
+        self.ctx.inputs['parent_calc_folder'] = node.outputs.remote_folder
+
+        return ProcessHandlerReport(do_break=True)
+
     @process_handler(priority=80, exit_codes=_proc_exit_cod.SCF_NOT_CONV)
     def handle_error_scf_not_conv(self, node):
         """
