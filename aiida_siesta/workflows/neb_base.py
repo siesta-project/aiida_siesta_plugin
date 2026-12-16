@@ -195,6 +195,11 @@ class SiestaBaseNEBWorkChain(WorkChain):
         Get the results.
         """
         if not self.ctx.neb_wk.is_finished_ok:
+            node = self.ctx.neb_wk
+            self.report(
+                f'SiestaCalculation<{node.pk}> for NEB failed with exit status {node.exit_status}: '
+                f'{node.exit_message}'
+            )
             return self.exit_codes.ERROR_NEB_CALC
 
         self.report('NEB calculation concluded succesfully.')

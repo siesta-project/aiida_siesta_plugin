@@ -115,7 +115,9 @@ Outputs
   A collection of three 2D arrays (`grid_X`, `grid_Y`, `STM`) holding the section or
   topography information. They follow the `meshgrid` convention in
   Numpy. A heat-map plot can be generated with the `get_stm_image.py`
-  script in the repository of examples.
+  script in the repository of examples: ``verdi run get_stm_image.py PK [FILE]``, where ``PK`` is the
+  calculation or its **stm_array** output. With ``FILE``, the plot is saved to that file. The script
+  needs matplotlib, which is not a dependency of aiida-siesta.
 
 .. |br| raw:: html
 

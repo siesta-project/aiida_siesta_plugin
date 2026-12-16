@@ -607,6 +607,10 @@ class SiestaParser(Parser):
             # No metter if "INFO: Job completed" is present (succesfull) or not, we check for known
             # errors. They might apprear as WARNING (therefore with succesful True) or FATAL
             # (succesful False)
+            # SIESTA stops with "FATAL: OUT_OF_TIME" when it reaches `maxwalltime`. A warning such as
+            # GEOM_NOT_CONV may come before it in MESSAGES, so look for it first.
+            if any('OUT_OF_TIME' in line for line in from_message):
+                return self.exit_codes.OUT_OF_TIME
             for line in from_message:
                 if 'split options' in line:
                     min_split = get_min_split(output_folder, out_name)
@@ -669,7 +673,15 @@ class SiestaParser(Parser):
                     'The calculation finished without "INFO: Job completed", but no '
                     'error could be processed. Might be that the calculation was killed externally'
                 )
-                return self.exit_codes.UNEXPECTED_TERMINATION
+                # Pass on SIESTA's own error messages, if any. ABNORMAL_TERMINATION adds nothing.
+                fatal = [
+                    line.strip()
+                    for line in from_message
+                    if line.startswith('FATAL:') and 'ABNORMAL_TERMINATION' not in line
+                ]
+                if fatal:
+                    return self.exit_codes.UNEXPECTED_TERMINATION.format(error='SIESTA error: ' + '; '.join(fatal))
+                return self.exit_codes.UNEXPECTED_TERMINATION.format(error='unknown error')
 
         return ExitCode(0) if xmldoc is not None else self.exit_codes.XML_PARSE_FAIL
 

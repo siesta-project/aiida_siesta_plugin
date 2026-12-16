@@ -345,7 +345,7 @@ class SiestaCalculation(CalcJob):
         spec.exit_code(
             350,
             'UNEXPECTED_TERMINATION',
-            message='Statement "Job completed" not detected, unknown error',
+            message='Statement "Job completed" not detected, {error}',
             invalidates_cache=True
         )
         spec.exit_code(449, 'SPLIT_NORM', message='Split_norm parameter too small')
@@ -355,6 +355,12 @@ class SiestaCalculation(CalcJob):
         )
         spec.exit_code(
             456, 'OUT_PARSE_FAIL', message='Failure while parsing the standard output file', invalidates_cache=True
+        )
+        spec.exit_code(
+            457,
+            'OUT_OF_TIME',
+            message='SIESTA stopped because it reached the time limit (`max_wallclock_seconds`)',
+            invalidates_cache=True
         )
 
     def initialize(self):

@@ -151,7 +151,9 @@ Outputs
   Numpy. A contour plot can be generated with the `get_stm_image.py`
   script in the repository of examples. The `get_stm_image.py` script
   automatically detects how many arrays are in **stm_array**, therefore it is
-  completely general.
+  completely general. Run it as ``verdi run get_stm_image.py PK [FILE]``, where ``PK`` is the work chain
+  or its **stm_array** output. With ``FILE``, the plot is saved to that file. The script needs matplotlib,
+  which is not a dependency of aiida-siesta.
 
 .. |br| raw:: html
 

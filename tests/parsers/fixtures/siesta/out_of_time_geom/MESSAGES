@@ -1,0 +1,3 @@
+WARNING: GEOM_NOT_CONV: Geometry relaxation not converged
+ (info): Geometry step:    15
+FATAL: OUT_OF_TIME: Time is up at end of geometry step.

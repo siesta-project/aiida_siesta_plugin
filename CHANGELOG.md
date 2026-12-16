@@ -16,6 +16,15 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   455 (`XML_PARSE_FAIL`) and 456 (`OUT_PARSE_FAIL`). These and 350 (`UNEXPECTED_TERMINATION`) mark the
   calculation as invalid for caching. If the XML file is corrupted, the final structure is read from the
   `.XV` file, which is now retrieved as a temporary file (#132, A. Kole).
+- New exit code 457 (`OUT_OF_TIME`): SIESTA stopped because it reached the time limit, which the plugin
+  passes to it from `max_wallclock_seconds`. Before, such runs ended with 450 or 451, from the SCF or
+  geometry warning that SIESTA writes first. `SiestaBaseWorkChain` restarts them from where they stopped,
+  as before, and now says why.
+- When SIESTA stops with an error the parser does not know (exit code 350, `UNEXPECTED_TERMINATION`),
+  the exit message now quotes SIESTA's `FATAL` lines.
+- `SiestaBaseNEBWorkChain` reports the exit status and message of a failed NEB calculation.
+- seekpath 2.x is allowed (`seekpath>=1.9.3,<3`). It gives the same k-point paths as 1.9.x and avoids
+  the deprecation warnings of seekpath 1.9.x with current spglib.
 
 ### Changes
 - Calculations without a `parent_calc_folder` now write `DM.UseSaveDM F` explicitly: SIESTA 5 reads a
@@ -60,6 +69,9 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - `example_convergence.py`, `example_iterate.py` and `example_seq_converger.py` (workflows) build their
   structure with `Geometry.to.ase()`: `Geometry.toASE()` was removed in sisl 0.13, so they failed with
   an `AttributeError` with every sisl version the plugin allows.
+- `get_stm_image.py` accepts the pk of an STM calculation or work chain as well as of its `stm_array`
+  output, can save the plot to a file (and does so when there is no display), and says when matplotlib,
+  which it needs, is missing.
 - New test `tests/test_examples.py` runs the plugin examples with `--dont-send` and the workflow examples
   up to their `submit` call, without SIESTA, so CI catches examples broken by API changes.
 

@@ -96,3 +96,18 @@ def test_run_results(aiida_profile, generate_workchain_neb_base):
     process.run_results()
 
     assert ("neb_output_package" in process.outputs)
+
+
+def test_run_results_failed_calculation(aiida_profile, generate_workchain_neb_base):
+    """
+    `SiestaBaseNEBWorkChain.run_results` reports why the NEB calculation failed.
+    """
+    from aiida_siesta.calculations.siesta import SiestaCalculation
+
+    process = generate_workchain_neb_base(exit_code=SiestaCalculation.exit_codes.UNEXPECTED_TERMINATION)
+    process.create_reference_structure()
+    result = process.run_results()
+
+    assert result == process.exit_codes.ERROR_NEB_CALC
+    logs = [log.message for log in orm.Log.collection.get_logs_for(process.node)]
+    assert any('failed with exit status 350' in message for message in logs)
