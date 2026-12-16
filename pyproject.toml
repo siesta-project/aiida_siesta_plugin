@@ -33,7 +33,7 @@ dependencies = [
     "aiida-core>=2.6.0,<3.0.0",
     "aiida-pseudo>=0.7.0",
     "ase~=3.18",
-    "seekpath~=1.9,>=1.9.3",
+    "seekpath>=1.9.3,<3",
     "sisl>=0.15",
     "aiida-optimize>=0.5.0"
 ]
@@ -137,6 +137,7 @@ filterwarnings = [
     'ignore:There is no current event loop:DeprecationWarning:plumpy',
     'ignore:Set OLD_ERROR_HANDLING to false:DeprecationWarning:spglib',
     'ignore:datetime.datetime.utcfromtimestamp:DeprecationWarning:pytz',
+    # seekpath 1.9.x, still pinned by the atomic_tools and rest extras of aiida-core
     'ignore:dict interface is deprecated:DeprecationWarning:seekpath.*',
 ]
 

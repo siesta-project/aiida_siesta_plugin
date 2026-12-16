@@ -23,6 +23,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - When SIESTA stops with an error the parser does not know (exit code 350, `UNEXPECTED_TERMINATION`),
   the exit message now quotes SIESTA's `FATAL` lines.
 - `SiestaBaseNEBWorkChain` reports the exit status and message of a failed NEB calculation.
+- seekpath 2.x is allowed (`seekpath>=1.9.3,<3`). It gives the same k-point paths as 1.9.x and avoids
+  the deprecation warnings of seekpath 1.9.x with current spglib.
 
 ### Changes
 - Calculations without a `parent_calc_folder` now write `DM.UseSaveDM F` explicitly: SIESTA 5 reads a
