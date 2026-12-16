@@ -11,10 +11,7 @@ It is implemented in the class **SiestaCalculation**.
 Supported Siesta versions
 -------------------------
 
-At least 4.0.1 of the 4.0 series, 4.1-b3 of the 4.1 series and the MaX-1.0 release, which
-can be found in the development platform (https://gitlab.com/siesta-project/siesta).
-For more up to date info on compatibility, please check the
-`wiki <https://github.com/siesta-project/aiida_siesta_plugin/wiki/Supported-siesta-versions>`_.
+.. include:: ../miscellaneous/siesta_versions.inc
 
 .. _siesta-plugin-inputs:
 
@@ -23,15 +20,15 @@ Inputs
 Some examples are referenced in the following list. They are located in the folder
 `aiida_siesta/examples/plugins/siesta`.
 
-* **code**, class :py:class:`Code <aiida.orm.Code>`, *Mandatory*
+* **code**, class :py:class:`AbstractCode <aiida.orm.AbstractCode>`, *Mandatory*
 
   A code object linked to a Siesta executable.
   If you setup the code ``Siesta4.0.1`` on machine ``kelvin`` following the `aiida guidelines`_,
   then the code is selected in this way::
 
         codename = 'Siesta4.0.1@kelvin'
-        from aiida.orm import Code
-        code = Code.get_from_string(codename)
+        from aiida.orm import load_code
+        code = load_code(codename)
 
 
 * **structure**, class :py:class:`StructureData <aiida.orm.StructureData>`, *Mandatory*
@@ -227,8 +224,8 @@ Some examples are referenced in the following list. They are located in the fold
 
   Alternatively, a pseudo for every atomic species can be set from a family of pseudopotentials::
 
-    from aiida.orm import Group
-    family = Group.get(label=FAM_NAME)
+    from aiida.orm import load_group
+    family = load_group(FAM_NAME)
     pseudos = family.get_pseudos(structure=s)
 
   where ``s`` is a `StructureData <aiida.orm.StructureData>` object and ``FAM_NAME`` is the name
@@ -434,6 +431,7 @@ Some examples are referenced in the following list. They are located in the fold
         spec.input('lua.parameters', valid_type=orm.Dict, required=False)
         spec.input('lua.input_files', valid_type=orm.FolderData, required=False)
         spec.input('lua.retrieve_list', valid_type=orm.List, required=False)
+	spec.input('lua.md_run', valid_type=orm.Bool, default=lambda: orm.Bool(True), required=False)
 
 * **lua.script** is a Lua script implementing a specific
   functionality, and possibly being able to set its own
@@ -454,6 +452,13 @@ Some examples are referenced in the following list. They are located in the fold
   produced by the operation of the Lua script that need to be
   retrieved. They should be parsed by functionality-specific
   modules in client workchains.
+
+* **lua.md_run** is a flag which controls whether we should set
+  ``MD.TypeOfRun`` to ``Lua``.  For most uses of Lua in geometry
+  relaxation and molecular dynamics, the default setting is
+  appropriate, but in some other cases one can still use Lua
+  profitably for more general tasks.
+
 
 .. |br| raw:: html
 
@@ -548,9 +553,14 @@ In this case, calc is the calculation node and not the results dictionary.
    same syntax for the command ``submit``.
 
 A large set of examples covering some standard cases are in the folder
-`aiida_siesta/examples/plugins/siesta`. They can be run with::
+`aiida_siesta/examples/plugins/siesta`. They can be run, from that folder, with::
 
+        cd aiida_siesta/examples/plugins/siesta
         runaiida example_name.py {--send, --dont-send} code@computer
+
+The examples find their input files through paths relative to the script, and ``runaiida``
+(like ``verdi run``) passes the script only its file name: started from another folder,
+they stop with a ``FileNotFoundError``.
 
 The parameter ``--dont-send`` will activate the "dry run" option. In that case a test
 folder (`submit_test`) will be created, containing all the files that aiida

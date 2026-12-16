@@ -45,11 +45,7 @@ Python ecosystem.
 Supported Siesta versions
 -------------------------
 
-At least 4.0.1 of the 4.0 series, 4.1-b3 of the 4.1 series and the MaX-1.0 release, which
-can be found in the development platform
-(https://gitlab.com/siesta-project/siesta).
-For more up to date info on compatibility, please check the
-`wiki <https://github.com/siesta-project/aiida_siesta_plugin/wiki/Supported-siesta-versions>`_.
+.. include:: ../miscellaneous/siesta_versions.inc
 
 
 
@@ -63,7 +59,7 @@ Inputs
 
     <br />
 
-* **stm_code**, class :py:class:`Code  <aiida.orm.Code>`, *Mandatory*
+* **stm_code**, class :py:class:`AbstractCode <aiida.orm.AbstractCode>`, *Mandatory*
 
   A code associated to the STM (plstm) plugin (siesta.stm). See plugin documantation for more details.
 
@@ -155,7 +151,9 @@ Outputs
   Numpy. A contour plot can be generated with the `get_stm_image.py`
   script in the repository of examples. The `get_stm_image.py` script
   automatically detects how many arrays are in **stm_array**, therefore it is
-  completely general.
+  completely general. Run it as ``verdi run get_stm_image.py PK [FILE]``, where ``PK`` is the work chain
+  or its **stm_array** output. With ``FILE``, the plot is saved to that file. The script needs matplotlib,
+  which is not a dependency of aiida-siesta.
 
 .. |br| raw:: html
 

@@ -4,7 +4,6 @@ import os.path as op
 
 from aiida import orm
 from aiida.common import datastructures
-from aiida.tools import get_explicit_kpoints_path
 import pytest
 
 
@@ -80,9 +79,9 @@ def test_validators(aiida_profile, fixture_sandbox, fixture_localhost, generate_
 
     inputs["mode"] = orm.Str("wrong")
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)
     inputs["mode"] = orm.Str("constant-height")
 
     inputs["spin_option"] = orm.Str("wrong")
     with pytest.raises(ValueError):
-        calc_info = generate_calc_job(fixture_sandbox, entry_point_name, inputs)
+        generate_calc_job(fixture_sandbox, entry_point_name, inputs)

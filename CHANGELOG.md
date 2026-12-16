@@ -1,5 +1,96 @@
 # Changelog
 
+## v2.1.0 (2026-12-14)
+
+Version compatible with aiida-core>=2.6.0,<3.0.0 and Python>=3.10.
+Projects that need older versions of aiida-core or Python can keep using v2.0.0
+(pin `aiida-siesta==2.0.0`).
+
+### Improvements
+- Support for aiida-core up to 2.9, including profiles created with `verdi presto`
+  (SQLite storage, no PostgreSQL or RabbitMQ needed).
+- Added a flag in the `lua` input namespace to control whether `MD.TypeOfRun` is set to Lua.
+- The `code` inputs of `SiestaCalculation` and `STMCalculation`, and `stm_code` of `SiestaSTMWorkChain`,
+  accept any AiiDA code (`AbstractCode`: installed, portable or containerized), not only the legacy `Code`.
+- The parser returns exit codes instead of raising exceptions when the output files cannot be parsed:
+  455 (`XML_PARSE_FAIL`) and 456 (`OUT_PARSE_FAIL`). These and 350 (`UNEXPECTED_TERMINATION`) mark the
+  calculation as invalid for caching. If the XML file is corrupted, the final structure is read from the
+  `.XV` file, which is now retrieved as a temporary file (#132, A. Kole).
+- New exit code 457 (`OUT_OF_TIME`): SIESTA stopped because it reached the time limit, which the plugin
+  passes to it from `max_wallclock_seconds`. Before, such runs ended with 450 or 451, from the SCF or
+  geometry warning that SIESTA writes first. `SiestaBaseWorkChain` restarts them from where they stopped,
+  as before, and now says why.
+- When SIESTA stops with an error the parser does not know (exit code 350, `UNEXPECTED_TERMINATION`),
+  the exit message now quotes SIESTA's `FATAL` lines.
+- `SiestaBaseNEBWorkChain` reports the exit status and message of a failed NEB calculation.
+- seekpath 2.x is allowed (`seekpath>=1.9.3,<3`). It gives the same k-point paths as 1.9.x and avoids
+  the deprecation warnings of seekpath 1.9.x with current spglib.
+
+### Changes
+- Calculations without a `parent_calc_folder` now write `DM.UseSaveDM F` explicitly: SIESTA 5 reads a
+  saved density matrix by default, which could pick up a stale `.DM` file (#131, A. Kole).
+- The basis-set and optical sections of the fdf input file and the Lua `config.lua` file
+  are now written in sorted key order, as the main parameters already were. Before, their
+  order depended on the AiiDA storage backend.
+- The documentation now states the supported SIESTA versions in one place, shared by all the plugin
+  and workflow pages: tested with SIESTA 5.4.2; older versions not tested again for this release.
+
+### Fixes
+- `IonData.get_orbitals` (and therefore `PaoManager.set_from_ion` and the basis-optimization
+  tools) works again with current sisl, which renamed `AtomicOrbital.Z` to `zeta`.
+- `IonData.get_orbitals` now keeps the cutoff radii stored in the ion file. Before, sisl
+  re-estimated them from the tail of the radial functions, which gave radii up to a few
+  percent smaller (e.g. 3.999 instead of 4.053 Ang for the Si 3d polarization orbital).
+- `IonData.get_orbitals` no longer writes, and then deletes, a `tmp.ion.xml` file in the current
+  working directory, which overwrote any file of that name and failed in read-only directories.
+- The parser recognises again a too small `split_norm` (exit code 449, `SPLIT_NORM`) and basis
+  polarization problems (448, `BASIS_POLARIZ`): it read the output file as bytes and failed with a
+  `TypeError`, so `SiestaBaseWorkChain` could not apply its handlers for these errors. The minimum
+  `split_norm` is now read from SIESTA's "Minimum split_norm parameter" warning only.
+- `BasisOptimizationWorkChain` stops with exit code 200 (or 202 for the extra run) when the chosen
+  calculation has no `ion_files` output, instead of failing later with a `NameError`.
+- An unknown `iterate_mode` of the iterators raises a `ValueError` naming the allowed values, instead
+  of an `UnboundLocalError`.
+
+### Documentation and examples
+- Examples and docs use current AiiDA calls (`load_group`, `load_code`, `Dict` item access,
+  `node.base.attributes`) instead of APIs deprecated in aiida-core 2.x, and `aiida-pseudo install family`
+  instead of the removed `verdi data psf uploadfamily`. `example_psf_family.py` no longer fails
+  with a `NameError` (`Group` was not imported).
+- The examples READMEs and the docs say to run the examples from their own folder: `runaiida`
+  passes a script only its file name, so the relative paths to the input files fail elsewhere.
+- New installation and testing instructions in the README and the docs: requirements, `verdi presto`
+  (with and without a broker), setting up the Siesta code, and running the tests without services.
+  The obsolete `reentry scan` step was removed.
+- The examples import every AiiDA name they use (`load_node`, `NotExistent`, `Int`, `Float`, `Str`)
+  instead of relying on the names that `verdi run` provides, catch only the expected errors instead
+  of using bare `except:`, and print their usage errors correctly (`print >> sys.stderr` and
+  `print(..., sys.stderr)` were left from Python 2).
+- `example_convergence.py`, `example_iterate.py` and `example_seq_converger.py` (workflows) build their
+  structure with `Geometry.to.ase()`: `Geometry.toASE()` was removed in sisl 0.13, so they failed with
+  an `AttributeError` with every sisl version the plugin allows.
+- `get_stm_image.py` accepts the pk of an STM calculation or work chain as well as of its `stm_array`
+  output, can save the plot to a file (and does so when there is no display), and says when matplotlib,
+  which it needs, is missing.
+- New test `tests/test_examples.py` runs the plugin examples with `--dont-send` and the workflow examples
+  up to their `submit` call, without SIESTA, so CI catches examples broken by API changes.
+
+### For developers
+- Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.
+- Tests use the `aiida.tools.pytest_fixtures` fixtures and no longer need PostgreSQL or RabbitMQ.
+- New CI workflow: tests on Python 3.10-3.13 with the latest dependencies, plus one job with the
+  oldest supported aiida-core (2.6), and a weekly scheduled run. The nightly build is removed.
+- New `tests` optional dependency group; `dev` includes it plus `pre-commit`.
+- pre-commit hooks updated to current versions.
+- `ruff check` replaces pylint (pyflakes and pycodestyle errors, pylint errors, unused `# noqa`;
+  config in `pyproject.toml`); yapf, isort, flynt and pydocstyle stay. The `[tool.pylint]` config
+  and all `# pylint: disable` comments are removed.
+- The version is defined only in `aiida_siesta/__init__.py`; the parsers and the docs read it from there.
+  The Read the Docs configuration is updated to the current format.
+- No more use of APIs deprecated in aiida-core 2.x: the plugin and its tests run without
+  `AiidaDeprecationWarning`s.
+
+
 ## v2.0.0
 
 Version compatible with aiida-core>=2.0.0,<3.0.0.

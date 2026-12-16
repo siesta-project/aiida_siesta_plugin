@@ -3,10 +3,9 @@ import os.path as op
 import sys
 
 from aiida.engine import submit
-from aiida.orm import load_code
+from aiida.orm import Float, Str, load_code
 from aiida.plugins import DataFactory
 
-from aiida_siesta.calculations.siesta import SiestaCalculation
 from aiida_siesta.workflows.stm import SiestaSTMWorkChain
 
 # This is an example for the submission of the STM WorkChain.

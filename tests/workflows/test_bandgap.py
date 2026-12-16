@@ -87,7 +87,7 @@ def test_preproc_and_relax(aiida_profile, fixture_localhost, fixture_code, gener
 
     res = process.run_siesta_wc()
 
-    assert not "bandskpoints" in res['workchain_base'].inputs
+    assert "bandskpoints" not in res['workchain_base'].inputs
 
     psml = generate_psml_data("Si")
 
@@ -103,7 +103,7 @@ def test_preproc_and_relax(aiida_profile, fixture_localhost, fixture_code, gener
     fin_basewc.set_exit_status(ExitCode(0).status)
     out_struct = generate_structure()
     out_struct.store()
-    out_struct.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='output_structure')
+    out_struct.base.links.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='output_structure')
 
     process.ctx.workchain_base = fin_basewc
 
@@ -126,15 +126,15 @@ def test_final_run(aiida_profile, fixture_localhost, generate_workchain_bandgap,
 
     out_par = orm.Dict(dict={'E_Fermi' : -1})
     out_par.store()
-    out_par.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='output_parameters')
+    out_par.base.links.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='output_parameters')
 
     out_force_stress = orm.ArrayData()
     out_force_stress.store()
-    out_force_stress.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='forces_and_stress')
+    out_force_stress.base.links.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='forces_and_stress')
 
     remote_folder = orm.RemoteData(computer=fixture_localhost, remote_path='/tmp')
     remote_folder.store()
-    remote_folder.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='remote_folder')
+    remote_folder.base.links.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='remote_folder')
 
     bands = orm.BandsData()
     bkp = process.inputs.bandskpoints
@@ -143,10 +143,10 @@ def test_final_run(aiida_profile, fixture_localhost, generate_workchain_bandgap,
     bands.set_bands(np.array([[-2,1,3],[-2,1,3],[-2,1,3]]), units="eV")
     out_bands = bands
     out_bands.store()
-    out_bands.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='bands')
+    out_bands.base.links.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='bands')
 
     retrieved = orm.FolderData().store()
-    retrieved.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='retrieved')
+    retrieved.base.links.add_incoming(fin_basewc, link_type=LinkType.RETURN, link_label='retrieved')
 
     process.ctx.workchain_base = fin_basewc
     process.run_results()

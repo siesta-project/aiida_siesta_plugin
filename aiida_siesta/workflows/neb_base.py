@@ -11,8 +11,6 @@ from aiida_siesta.calculations.siesta import SiestaCalculation
 from aiida_siesta.utils.structures import add_ghost_sites_to_structure
 from aiida_siesta.utils.xyz_utils import write_xyz_file_from_structure
 
-# pylint: disable=protected-access
-
 
 @calcfunction
 def parse_neb(retrieved, ref_structure):
@@ -49,7 +47,7 @@ def parse_neb(retrieved, ref_structure):
             annotated_traj = parse_neb_results(neb_results_path, traj)
 
         _kinds_raw = [k.get_raw() for k in ref_structure.kinds]
-        annotated_traj.set_attribute('kinds', _kinds_raw)
+        annotated_traj.base.attributes.set('kinds', _kinds_raw)
 
     return annotated_traj
 
@@ -67,7 +65,7 @@ def validate_starting_path(value, _):
     if value.numsteps == 2:
         return 'The trajectory data object contains only two structures...'
 
-    if "kinds" not in value.attributes:
+    if "kinds" not in value.base.attributes.keys():
         return "No kinds attribute found in TrajectoryData object"
 
 
@@ -128,7 +126,7 @@ class SiestaBaseNEBWorkChain(WorkChain):
         path = self.inputs.starting_path
 
         # Create proper kinds list from list of raw dictionaries
-        _kinds_raw = path.get_attribute('kinds')
+        _kinds_raw = path.base.attributes.get('kinds')
         _kinds = [Kind(raw=kr) for kr in _kinds_raw]
 
         ref_structure = path.get_step_structure(0, custom_kinds=_kinds)
@@ -197,6 +195,11 @@ class SiestaBaseNEBWorkChain(WorkChain):
         Get the results.
         """
         if not self.ctx.neb_wk.is_finished_ok:
+            node = self.ctx.neb_wk
+            self.report(
+                f'SiestaCalculation<{node.pk}> for NEB failed with exit status {node.exit_status}: '
+                f'{node.exit_message}'
+            )
             return self.exit_codes.ERROR_NEB_CALC
 
         self.report('NEB calculation concluded succesfully.')
@@ -217,11 +220,11 @@ class SiestaBaseNEBWorkChain(WorkChain):
         self.report('NEB outputs retrived succesfully.')
 
         self.out('neb_output_package', annotated_traj)
-        n_iterations = annotated_traj.get_attribute('neb_iterations')
+        n_iterations = annotated_traj.base.attributes.get('neb_iterations')
         self.report(f'NEB process done in {n_iterations} iterations.')
 
 
 #    @classmethod
-#    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+#    def inputs_generator(cls):
 #        from aiida_siesta.utils.inputs_generators import BaseWorkChainInputsGenerator
 #        return BaseWorkChainInputsGenerator(cls)

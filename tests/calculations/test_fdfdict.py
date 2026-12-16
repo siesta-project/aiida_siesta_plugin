@@ -11,7 +11,7 @@ def test_fdfdict_wrong_argument():
 
     import pytest
     with pytest.raises(RuntimeError):
-        f = FDFDict("w")
+        FDFDict("w")
 
 def test_fdfdict_no_argument():
     """

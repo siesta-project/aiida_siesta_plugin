@@ -38,7 +38,7 @@ def internal_structure(structure, basis_dict=None):
     """
     tweaked = structure.clone()
     #Nedded for a bug? Investigate!
-    tweaked._internal_kind_tags = {}  # pylint: disable=protected-access
+    tweaked._internal_kind_tags = {}
 
     if basis_dict is not None:
         floating = basis_dict.get('floating_sites', None)
@@ -120,7 +120,7 @@ def validate_parameters(value, _):
                     "they belong to the `optical` input port."
                 )
                 warnings.warn(message)  #return message
-            if key in SiestaCalculation._aiida_blocked_keywords:  # pylint: disable=protected-access
+            if key in SiestaCalculation._aiida_blocked_keywords:
                 message = (
                     f"you can't specify explicitly the '{input_params.get_last_untranslated_key(key)}' flag " +
                     "in the input parameters."
@@ -133,7 +133,7 @@ def validate_kpoints(value, _):
     Validate kpoints input port. Checks that the mesh is set.
     """
     if value:
-        mesh = value.get_attribute("mesh", None)
+        mesh = value.base.attributes.get("mesh", None)
         if mesh is None:
             return "kpoints sampling for scf must be given in mesh form, use `set_kpoints_mesh`."
 
@@ -160,7 +160,7 @@ def bandskpoints_warnings(value):
         input_params = FDFDict(value["parameters"].get_dict())
         # We send a warning if user set a cell in `bandskpoints` and this cell is not the input cell.
         # This cell is anyway ignored since the inputs or output structure are used for the kpoints path.
-        kpcell = bandskpoints.get_attribute("cell", None)
+        kpcell = bandskpoints.base.attributes.get("cell", None)
         if kpcell:
             if kpcell != value["structure"].cell:
                 warnings.warn('The cell set in `bandskpoints` is ignored! Overridden by output or input structure.')
@@ -271,7 +271,7 @@ class SiestaCalculation(CalcJob):
         super().define(spec)
 
         # Input nodes
-        spec.input('code', valid_type=orm.Code, help='Input code')
+        spec.input('code', valid_type=orm.AbstractCode, help='Input code')
         spec.input(
             'optical',
             valid_type=orm.Dict,
@@ -312,6 +312,7 @@ class SiestaCalculation(CalcJob):
         spec.input('lua.parameters', valid_type=orm.Dict, required=False)
         spec.input('lua.input_files', valid_type=orm.FolderData, required=False)
         spec.input('lua.retrieve_list', valid_type=orm.List, required=False)
+        spec.input('lua.md_run', valid_type=orm.Bool, default=lambda: orm.Bool(True), required=False)
 
         # Metadada.options host the inputs that are not stored as a separate node, but attached to `CalcJobNode`
         # as attributes. They are optional, since a default is specified, but they might be changed by the user.
@@ -341,9 +342,26 @@ class SiestaCalculation(CalcJob):
         spec.exit_code(454, 'EPS2_FILE_NOT_PRODUCED', message='Optical calculation requested, but file is not present')
         spec.exit_code(450, 'SCF_NOT_CONV', message='Calculation did not reach scf convergence!')
         spec.exit_code(451, 'GEOM_NOT_CONV', message='Calculation did not reach geometry convergence!')
-        spec.exit_code(350, 'UNEXPECTED_TERMINATION', message='Statement "Job completed" not detected, unknown error')
+        spec.exit_code(
+            350,
+            'UNEXPECTED_TERMINATION',
+            message='Statement "Job completed" not detected, {error}',
+            invalidates_cache=True
+        )
         spec.exit_code(449, 'SPLIT_NORM', message='Split_norm parameter too small')
         spec.exit_code(448, 'BASIS_POLARIZ', message='Problems in the polarization of a basis element')
+        spec.exit_code(
+            455, 'XML_PARSE_FAIL', message='Failure while parsing the output xml file', invalidates_cache=True
+        )
+        spec.exit_code(
+            456, 'OUT_PARSE_FAIL', message='Failure while parsing the standard output file', invalidates_cache=True
+        )
+        spec.exit_code(
+            457,
+            'OUT_OF_TIME',
+            message='SIESTA stopped because it reached the time limit (`max_wallclock_seconds`)',
+            invalidates_cache=True
+        )
 
     def initialize(self):
         """
@@ -377,7 +395,7 @@ class SiestaCalculation(CalcJob):
 
         return structure, basis_dict, floating_species_names, ion_or_pseudo
 
-    def prepare_for_submission(self, folder):  # pylint: disable=too-many-statements,too-many-locals,too-many-branches
+    def prepare_for_submission(self, folder):
         """
         Create the input files from the input nodes passed to this instance of the `CalcJob`.
 
@@ -446,6 +464,8 @@ class SiestaCalculation(CalcJob):
         else:
             lua_retrieve_list = None
 
+        lua_md_run = lua_inputs.md_run
+
         # List of files to copy in the folder where the calculation runs, e.g. pseudo files
         local_copy_list = []
 
@@ -465,7 +485,8 @@ class SiestaCalculation(CalcJob):
         input_params.update({'lattice-constant': '1.0 Ang'})
         input_params.update({'atomic-coordinates-format': 'Ang'})
         if lua_script is not None:
-            input_params.update({'md-type-of-run': 'Lua'})
+            if lua_md_run.value:
+                input_params.update({'md-type-of-run': 'Lua'})
             input_params.update({'lua-script': lua_script.filename})
             local_copy_list.append((lua_script.uuid, lua_script.filename, lua_script.filename))
         if lua_input_files is not None:
@@ -617,6 +638,9 @@ class SiestaCalculation(CalcJob):
                 os.path.join(parent_calc_folder.get_remote_path(), self._restart_copy_from), self._restart_copy_to
             ))
             input_params.update({'dm-use-save-dm': "T"})
+        else:
+            # Explicitly set dm-use-save-dm to false due to new siesta defaults
+            input_params.update({'dm-use-save-dm': "F"})
 
         # ===================================== FDF file creation ====================================
 
@@ -634,12 +658,12 @@ class SiestaCalculation(CalcJob):
             # Basis set info is processed just like the general parameters section.
             if basis_dict:  #It migh also be empty dict. In such case we do not write.
                 infile.write("#\n# -- Basis Set Info follows\n#\n")
-                for k, v in basis_dict.items():
+                for k, v in sorted(basis_dict.items()):
                     infile.write(f"{k} {v}\n")
             # Optical properties info.
             if optical is not None:
                 infile.write("#\n# -- Optical properties Info follows\n#\n")
-                for k, v in optical_dict.items():
+                for k, v in sorted(optical_dict.items()):
                     infile.write(f"{k} {v}\n")
             # Write previously generated cards now
             infile.write("#\n# -- Structural Info follows\n#\n")
@@ -666,7 +690,7 @@ class SiestaCalculation(CalcJob):
             # Generate a 'config.lua' file with Lua syntax
             with open(lua_config_filename, 'w', encoding='utf8') as f_lua:
                 f_lua.write("--- Lua script parameters \n")
-                for k, v in lua_parameters.get_dict().items():
+                for k, v in sorted(lua_parameters.get_dict().items()):
                     if isinstance(v, str):
                         f_lua.write(f'{k} = "{v}\"\n')
                     else:
@@ -724,10 +748,15 @@ class SiestaCalculation(CalcJob):
         settings_retrieve_list = settings_dict.pop('ADDITIONAL_RETRIEVE_LIST', [])
         calcinfo.retrieve_list += settings_retrieve_list
 
+        # Backup files in case parsing of XML file fails
+        calcinfo.retrieve_temporary_list = []
+        xv_file = str(metadataoption.prefix) + ".XV"
+        calcinfo.retrieve_temporary_list.append(xv_file)
+
         return calcinfo
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Shortcut to call the input generator.
         """

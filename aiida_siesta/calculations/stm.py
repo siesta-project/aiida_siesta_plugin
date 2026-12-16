@@ -58,7 +58,7 @@ class STMCalculation(CalcJob):
         """
         super().define(spec)
 
-        spec.input('code', valid_type=orm.Code, help='Input code')
+        spec.input('code', valid_type=orm.AbstractCode, help='Input code')
         spec.input('settings', valid_type=orm.Dict, help='Input settings', required=False)
         spec.input(
             'spin_option',
@@ -98,7 +98,7 @@ class STMCalculation(CalcJob):
         spec.exit_code(102, 'ERROR_OUTPUT_PLOT_READ', message='The .STM file can not be read')
         spec.exit_code(102, 'ERROR_CREATION_STM_ARRAY', message='The array containing the STM data can not be produced')
 
-    def prepare_for_submission(self, folder):  # pylint: disable=too-many-statements,too-many-locals
+    def prepare_for_submission(self, folder):
         """
         Create the input files from the input nodes passed to this instance of the `CalcJob`.
 
@@ -133,8 +133,8 @@ class STMCalculation(CalcJob):
         input_filename = folder.get_abs_path(metadataoption.input_filename)
 
         # Getting the prefix from ldos_folder
-        if "prefix" in ldos_folder.creator.attributes:
-            prefix = str(ldos_folder.creator.get_attribute("prefix"))
+        if "prefix" in ldos_folder.creator.base.attributes.keys():
+            prefix = str(ldos_folder.creator.base.attributes.get("prefix"))
         else:
             self.report("No prefix detected from the remote folder, set 'aiida' as prefix")
             prefix = "aiida"

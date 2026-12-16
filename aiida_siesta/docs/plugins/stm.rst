@@ -18,10 +18,7 @@ The plugin is implemented in the class **STMCalculation**.
 Supported Siesta versions
 -------------------------
 
-At least 4.0.1 of the 4.0 series, 4.1-b3 of the 4.1 series and the MaX-1.0 release,
-which can be found in the development platform (https://gitlab.com/siesta-project/siesta).
-For more up to date info on compatibility, please check the
-`wiki <https://github.com/siesta-project/aiida_siesta_plugin/wiki/Supported-siesta-versions>`_.
+.. include:: ../miscellaneous/siesta_versions.inc
 
 
 
@@ -30,15 +27,15 @@ Inputs
 
 Some examples are referenced in the following list. They are located in the folder `aiida_siesta/examples/plugins/stm`.
 
-* **code**, class :py:class:`Code <aiida.orm.Code>`, *Mandatory*
+* **code**, class :py:class:`AbstractCode <aiida.orm.AbstractCode>`, *Mandatory*
 
   A code object linked to a plstm executable.
   If you setup the code ``plstm1`` on machine ``kelvin`` following the `aiida guidelines`_,
   then the code is selected in this way::
 
         codename = 'plstm1@kelvin'
-        from aiida.orm import Code
-        code = Code.get_from_string(codename)
+        from aiida.orm import load_code
+        code = load_code(codename)
 
 
 * **mode**, class :py:class:`Str <aiida.orm.Str>`, *Mandatory*
@@ -118,7 +115,9 @@ Outputs
   A collection of three 2D arrays (`grid_X`, `grid_Y`, `STM`) holding the section or
   topography information. They follow the `meshgrid` convention in
   Numpy. A heat-map plot can be generated with the `get_stm_image.py`
-  script in the repository of examples.
+  script in the repository of examples: ``verdi run get_stm_image.py PK [FILE]``, where ``PK`` is the
+  calculation or its **stm_array** output. With ``FILE``, the plot is saved to that file. The script
+  needs matplotlib, which is not a dependency of aiida-siesta.
 
 .. |br| raw:: html
 

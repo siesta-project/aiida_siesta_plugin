@@ -2,6 +2,7 @@ atomiccoordinatesformat Ang
 dmmixingweight 0.3
 dmnumberpulay 4
 dmtolerance 0.001
+dmusesavedm F
 electronictemperature 25 meV
 geometrymustconverge T
 latticeconstant 1.0 Ang
@@ -25,10 +26,10 @@ xmlwrite T
 %block opticalmesh 
  1 1 1
 %endblock optical-mesh
-opticalcalculation True
 %block opticalvector 
  1.0 0.0 0.0
 %endblock optical-vector
+opticalcalculation True
 opticalpolarizationtype polarized
 #
 # -- Structural Info follows

@@ -1,12 +1,7 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
-from aiida.engine import ExitCode
-from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.workflows.iterate import set_up_parameters_dict
 
 
 @pytest.fixture

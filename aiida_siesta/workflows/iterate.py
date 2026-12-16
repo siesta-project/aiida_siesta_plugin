@@ -37,7 +37,7 @@ def set_up_parameters_dict(val, inputs, parameter, input_key, defaults=None):
     val = getattr(val, "value", val)
 
     # Get the current FDFdict for the corresponding input
-    parameters = getattr(inputs, input_key, DataFactory('dict')())
+    parameters = getattr(inputs, input_key, DataFactory('core.dict')())
     parameters = FDFDict(parameters.get_dict())
 
     # Set the units for the value if needed
@@ -49,7 +49,7 @@ def set_up_parameters_dict(val, inputs, parameter, input_key, defaults=None):
     parameters[parameter] = val
 
     # And then just translate it again to a dict to use it in the input
-    return DataFactory('dict')(dict=parameters.get_dict())
+    return DataFactory('core.dict')(dict=parameters.get_dict())
 
 
 def set_up_kpoint_grid(val, inputs, parameter, input_key='kpoints'):

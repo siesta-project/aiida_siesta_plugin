@@ -7,10 +7,9 @@ import sys
 
 #AiiDA classes and functions
 from aiida.engine import submit
-from aiida.orm import Dict, Float, Int, KpointsData, List, StructureData, load_code, load_node
+from aiida.orm import Dict, Float, Int, KpointsData, StructureData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
-from aiida_siesta.workflows.simplex_basis import SimplexBasisOptimization
 from aiida_siesta.workflows.two_steps_optimization import TwoStepsBasisOpt
 
 try:

@@ -15,7 +15,7 @@ import os.path as op
 import sys
 
 # AiiDA classes and functions
-from aiida.engine import run, submit
+from aiida.engine import submit
 from aiida.orm import Dict, Float, Int, KpointsData, Str, StructureData, load_code
 from aiida_pseudo.data.pseudo.psf import PsfData
 
@@ -46,8 +46,8 @@ try:
     # We can get it using sisl (useful if we have it in an *fdf, *XV, ...)
     import sisl
 
-    ase_struct = sisl.geom.diamond(5.430, 'Si').toASE()
-except:
+    ase_struct = sisl.geom.diamond(5.430, 'Si').to.ase()
+except ImportError:
     # Or using ASE
     import ase.build
 
@@ -84,7 +84,7 @@ kpoints = KpointsData()
 kpoints.set_kpoints_mesh([14, 14, 14])
 
 # Get the appropiate pseudos (in "real life", one could have a pseudos family defined
-# in aiida database with `verdi data psf uploadfamily <path to folder> <family name>`)
+# in aiida database with `aiida-pseudo install family <path to folder> <family name> -P pseudo.psf`)
 # and then pass it as a simple string, Aiida will know which pseudos to use.
 # See the pseudo_family in the aiida_siesta docs (link on top of the file)
 pseudos_dict = {}

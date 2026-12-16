@@ -13,10 +13,8 @@ from aiida.orm.nodes.data.base import to_aiida_type
 from aiida.plugins import DataFactory
 import numpy as np
 
-# pylint: disable=protected-access
 
-
-class ParametersDescriptor:  #pylint: disable=too-few-public-methods
+class ParametersDescriptor:
     """
     Use the _params_lookup variable of an iterator to provide a helpful description of the possibilities.
 
@@ -113,7 +111,7 @@ class ParametersDescriptor:  #pylint: disable=too-few-public-methods
         """
         from IPython.display import HTML, display
         try:
-            from ipywidgets import widgets  # pylint: disable=import-error
+            from ipywidgets import widgets
 
             description = f"""
             <div>
@@ -307,7 +305,7 @@ class BaseIterator(WorkChain):
 
         process_class = getattr(cls, "_process_class", None)
 
-        from aiida.engine import Process  # pylint: disable=cyclic-import
+        from aiida.engine import Process
 
         if process_class is not None:
             try:
@@ -366,7 +364,7 @@ class BaseIterator(WorkChain):
                     )
                 iterate_over[key] = cls._values_list_serializer(val)
 
-            iterate_over = DataFactory('dict')(dict=iterate_over)
+            iterate_over = DataFactory('core.dict')(dict=iterate_over)
 
         return iterate_over
 
@@ -493,7 +491,7 @@ class BaseIterator(WorkChain):
         if cls._iterate_over_port:
             spec.input(
                 "iterate_over",
-                valid_type=DataFactory('dict'),
+                valid_type=DataFactory('core.dict'),
                 serializer=cls._iterate_input_serializer,
                 help='''A dictionary where each key is the name of a parameter we want to iterate
                 over (str) and each value is a list with all the values to iterate over for
@@ -622,6 +620,8 @@ class BaseIterator(WorkChain):
             iterator = zip(*self.ctx.iteration_vals)
         elif iterate_mode == 'product':
             iterator = itertools.product(*self.ctx.iteration_vals)
+        else:
+            raise ValueError(f"Unknown iterate_mode '{iterate_mode}': use 'zip' or 'product'")
 
         return iterator
 
@@ -705,7 +705,7 @@ class BaseIterator(WorkChain):
 
         return True
 
-    def _should_proceed(self):  #pylint: disable=no-self-use
+    def _should_proceed(self):
         """
         Method to implement possible logic for stop iteration.
 

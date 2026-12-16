@@ -44,7 +44,7 @@ def test_process_input_and_parse_func(aiida_profile, generate_iterator):
 
     key, pars_func = generate_iterator.process_input_and_parse_func("structure")
     assert key == "structure"
-    assert pars_func == None
+    assert pars_func is None
 
 
 def test_iterate_input_serializer(aiida_profile, generate_iterator):
@@ -55,7 +55,7 @@ def test_iterate_input_serializer(aiida_profile, generate_iterator):
         generate_iterator._iterate_input_serializer({"www": "w"})
 
     it_over = generate_iterator._iterate_input_serializer({"www": [1,2]})
-    it_ov_el = it_over.get_attribute("www")
+    it_ov_el = it_over.base.attributes.get("www")
     assert isinstance(it_ov_el, orm.List)
     assert isinstance(orm.load_node(it_ov_el[0]), orm.Int)
 

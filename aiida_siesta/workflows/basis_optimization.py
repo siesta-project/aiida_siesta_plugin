@@ -10,10 +10,8 @@ from aiida_siesta.workflows.base import SiestaBaseWorkChain
 from aiida_siesta.workflows.iterate import SiestaIterator
 from aiida_siesta.workflows.simplex_basis import SimplexBasisOptimization
 
-# pylint: disable=protected-access
 
-
-def set_variables_in_pao_mod(ion_name, variables, n, l, pao_mod, global_splitnorm, charge_conf):  # noqa
+def set_variables_in_pao_mod(ion_name, variables, n, l, pao_mod, global_splitnorm, charge_conf):
     """
     Changes the pao_mod dictionary to include variables for optimization.
     """
@@ -68,8 +66,8 @@ def extract_pao_block(global_splitnorm, global_enrgyshift, charge_conf, **ions):
     card = "\n"
     for ion_name, ion in ions.items():
         pao_mod = ion.get_pao_modifier()
-        for n in pao_mod._gen_dict:  #pylint: disable=invalid-name
-            for l in pao_mod._gen_dict[n]:  # noqa
+        for n in pao_mod._gen_dict:
+            for l in pao_mod._gen_dict[n]:
                 if global_enrgyshift:
                     for z in pao_mod._gen_dict[n][l]:
                         pao_mod._gen_dict[n][l][z] = 0.0
@@ -123,8 +121,8 @@ def add_orbitals(orb_dict, **ions):
             to_change = [to_change]
         pao_mod = ion.get_pao_modifier()
         for orb in to_change:
-            n = int(orb[0])  #pylint: disable=invalid-name
-            l = orb[1]  # noqa
+            n = int(orb[0])
+            l = orb[1]
             z = int(orb[2])
             #In order to avoid the error "orbital not bound, need to set a radius explicitely"
             #We set the radius of the highest occupied l-1 shell. If not present l-2.
@@ -186,7 +184,7 @@ def validate_opt_schema(value, _):
             return "charge_confinement incompatible with global_energy_shift=True. Change `optimization_schema`."
 
 
-def validate_add_orbital(value, _):  #pylint: disable=too-many-return-statements
+def validate_add_orbital(value, _):
     """
     Validate the `add_orbital` input port.
 
@@ -302,6 +300,10 @@ class BasisOptimizationWorkChain(WorkChain):
 
         self.report(f'Looking at {monitoring_quantity}, {good_calc.inputs.basis["paobasissize"]} is favourable')
 
+        if "ion_files" not in good_calc.outputs:
+            self.report(f'{good_calc.process_label}<{good_calc.pk}> has no `ion_files` output, needed to optimize')
+            return self.exit_codes.ERROR_SIZES_RUN
+
         self.ctx.monitoring_quantity = monitoring_quantity
         return ToContext(good_sizes_calc=good_calc)
 
@@ -332,8 +334,7 @@ class BasisOptimizationWorkChain(WorkChain):
         """
         Run an extra calculation adding orbitals specified in `add_orbital` input.
         """
-        if "ion_files" in self.ctx.good_sizes_calc.get_outgoing().nested():
-            ions = self.ctx.good_sizes_calc.get_outgoing().nested()["ion_files"]
+        ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
 
         pao_block = add_orbitals(self.inputs.add_orbital.get_dict(), **ions)
 
@@ -369,6 +370,9 @@ class BasisOptimizationWorkChain(WorkChain):
 
         if not extra_run.is_finished_ok:
             return self.exit_codes.ERROR_EXTRA_RUN
+        if "ion_files" not in extra_run.outputs:
+            self.report(f'{extra_run.process_label}<{extra_run.pk}> has no `ion_files` output, needed to optimize')
+            return self.exit_codes.ERROR_EXTRA_RUN
 
         self.report('Concluded calculations to test additional_orbitals. Analyzing results.')
 
@@ -384,8 +388,7 @@ class BasisOptimizationWorkChain(WorkChain):
         """
         Run the SimplexBasisOptimization according to the rules in `optimization_schema`.
         """
-        if "ion_files" in self.ctx.good_sizes_calc.get_outgoing().nested():
-            ions = self.ctx.good_sizes_calc.get_outgoing().nested()["ion_files"]
+        ions = self.ctx.good_sizes_calc.base.links.get_outgoing().nested()["ion_files"]
 
         global_enrgyshift = self.inputs.optimization_schema.global_energy_shift.value
         global_splitnorm = self.inputs.optimization_schema.global_split_norm.value
@@ -400,7 +403,7 @@ class BasisOptimizationWorkChain(WorkChain):
             translated_dict = FDFDict(new_basis.get_dict())
             for key in translated_dict:
                 if key in ("paosplitnorm", "paoenergyshift"):
-                    new_basis.attributes.pop(translated_dict.get_last_untranslated_key(key), None)
+                    new_basis.base.attributes.delete(translated_dict.get_last_untranslated_key(key))
             new_basis.update_dict(basis_dict)
         else:
             new_basis = orm.Dict(dict=basis_dict)
@@ -428,6 +431,6 @@ class BasisOptimizationWorkChain(WorkChain):
 
         opt_for_basis_wc = orm.load_node(self.ctx.simplex_run.outputs.optimal_process_uuid.value)
 
-        opt_basis = opt_for_basis_wc.get_outgoing(node_class=orm.WorkChainNode).one().node.inputs.basis
+        opt_basis = opt_for_basis_wc.base.links.get_outgoing(node_class=orm.WorkChainNode).one().node.inputs.basis
 
         self.out("optimal_basis_block", opt_basis)

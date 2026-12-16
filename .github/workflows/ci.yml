@@ -1,84 +1,72 @@
-name: aiida-siesta-test
+name: ci
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+  schedule:
+    # Weekly run, to catch breakage caused by new releases of dependencies (aiida-core, sisl, ...).
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
 
   pre-commit:
-
+    if: github.event_name != 'schedule' || github.repository == 'siesta-project/aiida_siesta_plugin'
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-    - name: Cache python dependencies
-      id: cache-pip
-      uses: actions/cache@v1
-      with:
-          path: ~/.cache/pip
-          key: pip-pre-commit-${{ hashFiles('**/setup.json') }}
-          restore-keys:
-              pip-pre-commit-
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
 
-    - name: Set up Python
-      uses: actions/setup-python@v2
-      with:
-          python-version: 3.8
+      - name: Install pre-commit
+        run: pip install 'pre-commit>=3'
 
-    - name: Install python dependencies
-      run:
-          pip install -e .[dev]
-
-    - name: Run pre-commit
-      run:
-          pre-commit run --all-files || ( git status --short ; git diff ; exit 1 )
+      - name: Run pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure
 
   tests:
-
+    if: github.event_name != 'schedule' || github.repository == 'siesta-project/aiida_siesta_plugin'
     runs-on: ubuntu-latest
+    name: tests (Python ${{ matrix.python-version }}, aiida-core ${{ matrix.aiida-core }})
 
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ['3.8','3.9','3.10']
-
-    services:
-        postgres:
-            image: postgres:10
-            env:
-                POSTGRES_DB: test_${{ matrix.backend }}
-                POSTGRES_PASSWORD: ''
-                POSTGRES_HOST_AUTH_METHOD: trust
-            ports:
-            -    5432:5432
-        rabbitmq:
-            image: rabbitmq:latest
-            ports:
-            -   5672:5672
+        python-version: ['3.10', '3.11', '3.12', '3.13']
+        aiida-core: ['latest']
+        include:
+          # Oldest supported aiida-core. On Python 3.10 this also resolves to the older
+          # numpy 1.x / sisl 0.16 stack.
+          - python-version: '3.10'
+            aiida-core: '2.6'
 
     steps:
-    - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-    - name: Cache python dependencies
-      id: cache-pip
-      uses: actions/cache@v1
-      with:
-        path: ~/.cache/pip
-        key: pip-${{ matrix.python-version }}-tests-${{ hashFiles('**/setup.json') }}
-        restore-keys: |
-          pip-${{ matrix.python-version }}-tests
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
 
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v2
-      with:
-        python-version: ${{ matrix.python-version }}
+      - name: Install the plugin and test dependencies
+        env:
+          AIIDA_CORE_SPEC: ${{ matrix.aiida-core == 'latest' && 'aiida-core' || format('aiida-core=={0}.*', matrix.aiida-core) }}
+        run: pip install -e .[tests] "$AIIDA_CORE_SPEC"
 
-    - name: Install system dependencies
-      run: |
-        sudo apt update
-        sudo apt install postgresql
-    - name: Install python dependencies
-      run: |
-        pip install -e .[dev]
-    - name: Run pytest
-      run:
-        pytest -sv tests
+      - name: Show the versions in use
+        run: pip list | grep -iE '^(aiida-core|aiida-pseudo|aiida-optimize|sisl|ase|numpy) '
+
+      # The tests use `aiida.tools.pytest_fixtures`: a temporary SQLite profile without broker,
+      # so neither PostgreSQL nor RabbitMQ are needed.
+      - name: Run the tests
+        run: pytest -v tests

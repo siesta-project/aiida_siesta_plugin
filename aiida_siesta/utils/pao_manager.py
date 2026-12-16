@@ -71,7 +71,7 @@ class PaoManager:
                 raise RuntimeError("No orbitals set, nothing to return")
 
     @staticmethod
-    def _validate_nlz(n, l, Z):  # noqa
+    def _validate_nlz(n, l, Z):
         """
         Checks that the passed n, l, Z conform with what it expected.
 
@@ -92,7 +92,7 @@ class PaoManager:
         if Z <= 0:
             raise ValueError("Z must be bigger then zero")
 
-    def set_from_ion(self, ion_data_instance):  # noqa
+    def set_from_ion(self, ion_data_instance):
         """
         Sets the basic attributes of the class from an IonData.
 
@@ -183,7 +183,7 @@ class PaoManager:
         dictl = self._gen_dict.copy()
         for i in dictl:
             for j in dictl[i]:
-                for l in dictl[i][j]:  # noqa
+                for l in dictl[i][j]:
                     dictl[i][j][l] = dictl[i][j][l] + percentage / 100 * dictl[i][j][l]
         self._gen_dict = dictl
 
@@ -193,11 +193,11 @@ class PaoManager:
             pol = self._pol_dict.copy()
             for i in pol:
                 for j in pol[i]:
-                    for l in pol[i][j]:  # noqa
+                    for l in pol[i][j]:
                         pol[i][j][l] = pol[i][j][l] + percentage / 100 * pol[i][j][l]
             self._pol_dict = pol
 
-    def reset_radius(self, radius_units, new_radius, n, l, Z=1):  # noqa
+    def reset_radius(self, radius_units, new_radius, n, l, Z=1):
         """
         Reset the radius of an orbital with n, l, Z quantum numbers.
 
@@ -236,7 +236,7 @@ class PaoManager:
             except KeyError:
                 pass
 
-    def add_polarization(self, n, l):  # noqa
+    def add_polarization(self, n, l):
         """
         Add polarization to the orbital with quantum numbers n, l.
 
@@ -266,7 +266,7 @@ class PaoManager:
         else:
             self._pol_dict[n][l] = {1: self._gen_dict[n][l][1]}
 
-    def remove_polarization(self, n, l):  # noqa
+    def remove_polarization(self, n, l):
         """
         Add polarization to the orbital with quantum numbers n, l.
 
@@ -299,7 +299,7 @@ class PaoManager:
             if has_occu is not None:
                 self._pol_occu.pop(n)
 
-    def add_orbital(self, radius_units, radius, n, l, Z=1):  # noqa
+    def add_orbital(self, radius_units, radius, n, l, Z=1):
         """
         Add an orbital with n, l, Z quantum numbers.
 
@@ -338,7 +338,7 @@ class PaoManager:
             except KeyError:
                 self._gen_dict[n] = {l: {Z: radius}}
 
-    def remove_orbital(self, n, l, Z):  # pylint: disable=too-many-statements
+    def remove_orbital(self, n, l, Z):
         """
         Add an orbital with n, l, Z quantum numbers.
 
@@ -408,7 +408,7 @@ class PaoManager:
         except KeyError:
             pass
 
-    def get_pao_block(self):  # noqa: MC0001  - is mccabe too complex funct -
+    def get_pao_block(self):
         """
         From the info of the `_gen_dict`, `_pol_dict`, creates the PAO block.
 
@@ -432,12 +432,12 @@ class PaoManager:
         #Conversion in bohr. Polarization is not necessary, but do for consistency
         for i in dictl:
             for j in dictl[i]:
-                for l in dictl[i][j]:  # noqa
+                for l in dictl[i][j]:
                     if isinstance(dictl[i][j][l], (float, int)):
                         dictl[i][j][l] = round(dictl[i][j][l] * ANG_TO_BOHR, 6)
         for i in pol:
             for j in pol[i]:
-                for l in pol[i][j]:  # noqa
+                for l in pol[i][j]:
                     if isinstance(pol[i][j][l], (float, int)):
                         pol[i][j][l] = round(pol[i][j][l] * ANG_TO_BOHR, 6)
 
@@ -459,7 +459,7 @@ class PaoManager:
                             values_e = "".join([f'{val} ' for val in self._conf_dict['E'][i][j]])
                             atomic_paobasis_card += f" E {values_e}"
                         atomic_paobasis_card += "\n"
-                        listi = [dictl[i][j][l] for l in dictl[i][j]]  # noqa
+                        listi = [dictl[i][j][l] for l in dictl[i][j]]
                         atomic_paobasis_card += '\t'.join([f' {val}' for val in listi]) + "\n"
 
         return atomic_paobasis_card[:-1]

@@ -1,14 +1,8 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 from aiida import orm
-from aiida.common import AttributeDict, LinkType
-from aiida.engine import ProcessHandlerReport
-from aiida_pseudo.groups.family.pseudo import PseudoPotentialFamily
 from plumpy import ProcessState
 import pytest
-
-from aiida_siesta.calculations.siesta import SiestaCalculation
-from aiida_siesta.workflows.base import SiestaBaseWorkChain
 
 #from aiida_siesta.groups.pseudos import PsmlFamily
 
@@ -73,11 +67,11 @@ def test_validators(aiida_profile, generate_workchain_neb_base):
     Test SiestaBaseNEBWorkChain validator of the input port `starting_path`.
     """
     with pytest.raises(ValueError):
-        process = generate_workchain_neb_base(num_files=1, kinds=True)
+        generate_workchain_neb_base(num_files=1, kinds=True)
     with pytest.raises(ValueError):
-        process = generate_workchain_neb_base(num_files=2, kinds=True)
+        generate_workchain_neb_base(num_files=2, kinds=True)
     with pytest.raises(ValueError):
-        process = generate_workchain_neb_base(num_files=None, kinds=False)
+        generate_workchain_neb_base(num_files=None, kinds=False)
 
 def test_create_reference_structure_and_run(aiida_profile, generate_workchain_neb_base):
     """
@@ -102,3 +96,18 @@ def test_run_results(aiida_profile, generate_workchain_neb_base):
     process.run_results()
 
     assert ("neb_output_package" in process.outputs)
+
+
+def test_run_results_failed_calculation(aiida_profile, generate_workchain_neb_base):
+    """
+    `SiestaBaseNEBWorkChain.run_results` reports why the NEB calculation failed.
+    """
+    from aiida_siesta.calculations.siesta import SiestaCalculation
+
+    process = generate_workchain_neb_base(exit_code=SiestaCalculation.exit_codes.UNEXPECTED_TERMINATION)
+    process.create_reference_structure()
+    result = process.run_results()
+
+    assert result == process.exit_codes.ERROR_NEB_CALC
+    logs = [log.message for log in orm.Log.collection.get_logs_for(process.node)]
+    assert any('failed with exit status 350' in message for message in logs)

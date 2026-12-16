@@ -81,7 +81,7 @@ def validate_inputs(value, _):
             return "You cannot specify both `pseudos` and `pseudo_family`"
 
     if 'pseudo_family' in value:
-        group = orm.Group.get(label=value['pseudo_family'].value)
+        group = orm.Group.collection.get(label=value['pseudo_family'].value)
         try:
             group.get_pseudos(structure=structure)
         except ValueError:
@@ -223,10 +223,10 @@ class BandgapWorkChain(WorkChain):
         if self.ctx.need_fin_step:
             if not self.ctx.final_run.is_finished_ok:
                 return self.exit_codes.ERROR_FINAL_WC
-            outps = self.ctx.final_run.get_outgoing(link_type=LinkType.RETURN).nested()
+            outps = self.ctx.final_run.base.links.get_outgoing(link_type=LinkType.RETURN).nested()
             self.out('output_structure', self.ctx.final_run.inputs.structure)
         else:
-            outps = self.ctx.workchain_base.get_outgoing(link_type=LinkType.RETURN).nested()
+            outps = self.ctx.workchain_base.base.links.get_outgoing(link_type=LinkType.RETURN).nested()
 
         if 'forces_and_stress' in outps:
             self.out('forces_and_stress', outps['forces_and_stress'])
@@ -244,7 +244,7 @@ class BandgapWorkChain(WorkChain):
         self.out('band_gap_info', res_dict)
 
     @classmethod
-    def inputs_generator(cls):  # pylint: disable=no-self-argument,no-self-use
+    def inputs_generator(cls):
         """
         Call the input generator.
         """

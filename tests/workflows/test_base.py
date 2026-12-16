@@ -60,11 +60,11 @@ def generate_workchain_base(generate_psml_data, fixture_code, fixture_localhost,
 
         if remove_inp is not None:
             if remove_inp == "max_wallclock_seconds":
-                inputs["options"].delete_attribute("max_wallclock_seconds")
+                inputs["options"].base.attributes.delete("max_wallclock_seconds")
             elif remove_inp == "one_pseudo":
                 # I override the pseudo fam with an empty one
                 if add_pseudo_fam:
-                    PseudoPotentialFamily.objects.get_or_create("pp")
+                    PseudoPotentialFamily.collection.get_or_create("pp")
                     inputs['pseudo_family'] = orm.Str("pp")
                     inputs.pop("pseudos")
                 else:
@@ -118,7 +118,7 @@ def test_postprocess(aiida_profile, generate_workchain_base, generate_ion_data):
     calculation = process.ctx.children[-1]
 
     out_ions = generate_ion_data("Si")
-    out_ions.add_incoming(calculation, link_type=LinkType.CREATE, link_label="ion_files__Si")
+    out_ions.base.links.add_incoming(calculation, link_type=LinkType.CREATE, link_label="ion_files__Si")
     out_ions.store()
 
     process.postprocess()
@@ -165,7 +165,7 @@ def test_handle_error_geom_not_conv(aiida_profile, generate_workchain_base):
     #Add another fake output to the SiestaCalculation node
     calculation = process.ctx.children[-1]
     out_par = orm.Dict(dict={"variable_geometry":False})
-    out_par.add_incoming(calculation, link_type=LinkType.CREATE, link_label='output_parameters')
+    out_par.base.links.add_incoming(calculation, link_type=LinkType.CREATE, link_label='output_parameters')
     out_par.store()
 
     result = process.handle_error_geom_not_conv(calculation)
@@ -187,7 +187,7 @@ def test_handle_error_scf_not_conv(aiida_profile, generate_workchain_base):
     #Add another fake output to the SiestaCalculation node
     calculation = process.ctx.children[-1]
     out_par = orm.Dict(dict={"variable_geometry":False})
-    out_par.add_incoming(calculation, link_type=LinkType.CREATE, link_label='output_parameters')
+    out_par.base.links.add_incoming(calculation, link_type=LinkType.CREATE, link_label='output_parameters')
     out_par.store()
 
     result = process.handle_error_scf_not_conv(calculation)
@@ -197,6 +197,25 @@ def test_handle_error_scf_not_conv(aiida_profile, generate_workchain_base):
 
     #result = process.inspect_process()
     #assert result == PwBaseWorkChain.exit_codes.ERROR_UNRECOVERABLE_FAILURE
+
+
+def test_handle_error_out_of_time(aiida_profile, generate_workchain_base):
+    """
+    Test `SiestaBaseWorkChain.handle_error_out_of_time`: restart from the remote folder of the calculation.
+    """
+    process = generate_workchain_base(exit_code=SiestaCalculation.exit_codes.OUT_OF_TIME)
+    process.setup()
+    process.prepare_inputs()
+
+    calculation = process.ctx.children[-1]
+    out_par = orm.Dict(dict={"variable_geometry": False})
+    out_par.base.links.add_incoming(calculation, link_type=LinkType.CREATE, link_label='output_parameters')
+    out_par.store()
+
+    result = process.handle_error_out_of_time(calculation)
+    assert isinstance(result, ProcessHandlerReport)
+    assert result.do_break
+    assert process.ctx.inputs['parent_calc_folder'].uuid == calculation.outputs.remote_folder.uuid
 
 
 def test_handle_error_basis_pol(aiida_profile, generate_workchain_base):

@@ -29,7 +29,7 @@ Collect function to manage neb results.
 #        annotated_traj = parse_neb_results(neb_results_path, traj)
 #
 #        _kinds_raw = [k.get_raw() for k in ref_structure.kinds]
-#        annotated_traj.set_attribute('kinds', _kinds_raw)
+#        annotated_traj.base.attributes.set('kinds', _kinds_raw)
 #
 #    return annotated_traj
 
@@ -64,8 +64,8 @@ def parse_neb_results(file, traj_in):
     max_neb = min(energies)
     barrier = abs(max_neb - min_neb)
 
-    traj.set_attribute('barrier', barrier)
-    traj.set_attribute('neb_iterations', number_of_neb_iterations)
+    traj.base.attributes.set('barrier', barrier)
+    traj.base.attributes.set('neb_iterations', number_of_neb_iterations)
     traj.set_array('reaction_coordinates', final[:, 1])
     traj.set_array('energies', energies)
     traj.set_array('ediff', final[:, 3])
@@ -90,7 +90,7 @@ def plot_neb(traj):
     y = traj.get_array('ediff')
     #y2 = traj.get_array('energies')
 
-    barrier = round(traj.get_attribute('barrier'), 3)
+    barrier = round(traj.base.attributes.get('barrier'), 3)
 
     xnew = np.linspace(0, x[len(x) - 1], num=1000, endpoint=True)
     fun1 = interp1d(x, y, kind='linear')

@@ -1,10 +1,11 @@
 #!/usr/bin/env runaiida
 # -*- coding: utf-8 -*-
 
-import os.path as op
 import sys
 
+from aiida.common import NotExistent
 from aiida.engine import submit
+from aiida.orm import load_node
 
 from aiida_siesta.calculations.siesta import SiestaCalculation
 
@@ -31,7 +32,7 @@ except IndexError:
 try:
     pke = sys.argv[2]
     pk = int(pke)
-except:
+except (IndexError, ValueError):
     print(("The second parameter is the pk of the calculation "
            "you want to restart, integer, mandatory!"),
           file=sys.stderr)
@@ -41,11 +42,11 @@ except:
 #must be second parameter passed to the script
 try:
     g=load_node(pk)
-    if (g.process_class == SiestaCalculation):
-        print(("Restarting calculation {}").format(pk))
-    else:
-        raise
-except:
+except NotExistent:
+    g = None
+if g is not None and getattr(g, "process_class", None) == SiestaCalculation:
+    print(f"Restarting calculation {pk}")
+else:
     print(("PK you passed is not a valid PK. "
            "Allowed are CalcJobNode with .process_class == SiestaCalculation"))
     sys.exit(1)
@@ -61,15 +62,15 @@ restart=g.get_builder_restart()
 #and reassign it to the builder.
 #Here we change max-scfiterations for example
 newpar=restart.parameters.clone()
-newpar.attributes["max-scfiterations"]=32
+newpar["max-scfiterations"]=32
 ##In case of geometry fail, change th number of md steps:
-#newpar.attributes["md-numcgsteps"]=20
+#newpar["md-numcgsteps"]=20
 restart.parameters=newpar
 
 
 #We need to take care here of passing the
 #output geometry of old_calc to the new calculation
-if g.outputs.output_parameters.attributes["variable_geometry"]:
+if g.outputs.output_parameters["variable_geometry"]:
    restart.structure=g.outputs.output_structure
 
 #The most important line. The presence of
