@@ -57,6 +57,11 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
   instead of relying on the names that `verdi run` provides, catch only the expected errors instead
   of using bare `except:`, and print their usage errors correctly (`print >> sys.stderr` and
   `print(..., sys.stderr)` were left from Python 2).
+- `example_convergence.py`, `example_iterate.py` and `example_seq_converger.py` (workflows) build their
+  structure with `Geometry.to.ase()`: `Geometry.toASE()` was removed in sisl 0.13, so they failed with
+  an `AttributeError` with every sisl version the plugin allows.
+- New test `tests/test_examples.py` runs the plugin examples with `--dont-send` and the workflow examples
+  up to their `submit` call, without SIESTA, so CI catches examples broken by API changes.
 
 ### For developers
 - Dropped support for Python 3.8 and 3.9 and for aiida-core<2.6.

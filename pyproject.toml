@@ -131,6 +131,13 @@ filterwarnings = [
     'ignore::DeprecationWarning:sqlalchemy_utils:',
     'ignore::DeprecationWarning:reentry:',
     'ignore::DeprecationWarning:pkg_resources:',
+    # From aiida-core and other dependencies; aiida-core filters the same ones in its own tests.
+    'ignore:Object of type .* not in session, .* operation along .* will not proceed:sqlalchemy.exc.SAWarning',
+    'ignore:Creating AiiDA configuration folder.*:UserWarning',
+    'ignore:There is no current event loop:DeprecationWarning:plumpy',
+    'ignore:Set OLD_ERROR_HANDLING to false:DeprecationWarning:spglib',
+    'ignore:datetime.datetime.utcfromtimestamp:DeprecationWarning:pytz',
+    'ignore:dict interface is deprecated:DeprecationWarning:seekpath.*',
 ]
 
 [tool.ruff]
