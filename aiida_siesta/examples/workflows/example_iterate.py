@@ -41,7 +41,7 @@ try:
     # We can get it using sisl (useful if we have it in an *fdf, *XV, ...)
     import sisl
 
-    ase_struct = sisl.geom.diamond(5.430, 'Si').toASE()
+    ase_struct = sisl.geom.diamond(5.430, 'Si').to.ase()
 except ImportError:
     # Or using ASE
     import ase.build
