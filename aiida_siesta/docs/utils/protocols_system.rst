@@ -42,16 +42,11 @@ the usage of protocols for that particular WorkChain.
 Supported Siesta versions
 -------------------------
 
-.. At least 4.0.1 of the 4.0 series, 4.1-b3 of the 4.1 series and the MaX-1.0 release, which
-.. can be found in the development platform
-.. (https://gitlab.com/siesta-project/siesta).
+.. include:: ../miscellaneous/siesta_versions.inc
 
-The protocol system, at the moment, requires a version of siesta
-with support for psml pseudopotential. At least **the MaX-1.0 release of Siesta**, which
-can be found in the development platform
-(https://gitlab.com/siesta-project/siesta), meets this requirement.
-For more up to date info on compatibility, please check the
-`wiki <https://github.com/siesta-project/aiida_siesta_plugin/wiki/Supported-siesta-versions>`_.
+The protocol system, at the moment, requires a version of SIESTA
+with support for PSML pseudopotentials. Every build of SIESTA 5 has it (libpsml is a
+required dependency); among older versions, the MaX-1.0 release and later have it.
 
 
 
