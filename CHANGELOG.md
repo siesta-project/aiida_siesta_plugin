@@ -23,6 +23,8 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - The basis-set and optical sections of the fdf input file and the Lua `config.lua` file
   are now written in sorted key order, as the main parameters already were. Before, their
   order depended on the AiiDA storage backend.
+- The documentation now states the supported SIESTA versions in one place, shared by all the plugin
+  and workflow pages: tested with SIESTA 5.4.2; older versions not tested again for this release.
 
 ### Fixes
 - `IonData.get_orbitals` (and therefore `PaoManager.set_from_ion` and the basis-optimization
