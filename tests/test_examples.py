@@ -46,8 +46,8 @@ def examples_copy(tmp_path_factory):
 @pytest.fixture
 def launched(aiida_profile_clean, aiida_localhost, monkeypatch):
     """Set up codes and the ``psf_family``, and replace ``submit``; return the list of process nodes built."""
-    import aiida.engine
     from aiida import orm
+    import aiida.engine
     from aiida.manage import get_manager
     from aiida_pseudo.data.pseudo import PsfData
     from aiida_pseudo.groups.family import PseudoPotentialFamily
