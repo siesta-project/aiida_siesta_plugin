@@ -69,6 +69,9 @@ Projects that need older versions of aiida-core or Python can keep using v2.0.0
 - `example_convergence.py`, `example_iterate.py` and `example_seq_converger.py` (workflows) build their
   structure with `Geometry.to.ase()`: `Geometry.toASE()` was removed in sisl 0.13, so they failed with
   an `AttributeError` with every sisl version the plugin allows.
+- `get_stm_image.py` accepts the pk of an STM calculation or work chain as well as of its `stm_array`
+  output, can save the plot to a file (and does so when there is no display), and says when matplotlib,
+  which it needs, is missing.
 - New test `tests/test_examples.py` runs the plugin examples with `--dont-send` and the workflow examples
   up to their `submit` call, without SIESTA, so CI catches examples broken by API changes.
 

@@ -96,3 +96,25 @@ def test_siesta_plugin_example(launched, examples_copy, name, monkeypatch):
     if 'lua' in name or 'neb' in name:
         args.append(LUA_PATH)
     _run_example(examples_copy / 'plugins' / 'siesta', name, args, monkeypatch)
+
+
+@pytest.mark.parametrize('folder', ['plugins/stm', 'workflows'])
+@pytest.mark.parametrize('arrays', [('STM',), ('STM_q', 'STM_sx', 'STM_sy', 'STM_sz')])
+def test_get_stm_image(aiida_profile_clean, examples_copy, folder, arrays, tmp_path, monkeypatch):
+    """``get_stm_image.py`` saves the plot of an ``stm_array`` (collinear and non-collinear) to a file."""
+    pytest.importorskip('matplotlib')
+    from aiida import orm
+    import numpy as np
+
+    monkeypatch.setenv('MPLBACKEND', 'Agg')
+    grid_x, grid_y = np.meshgrid(np.linspace(0, 5, 6), np.linspace(0, 4, 5))
+    node = orm.ArrayData()
+    node.set_array('grid_X', grid_x)
+    node.set_array('grid_Y', grid_y)
+    for name in arrays:
+        node.set_array(name, grid_x * grid_y)
+    node.store()
+
+    image = tmp_path / 'stm.png'
+    _run_example(examples_copy / folder, 'get_stm_image.py', [str(node.pk), str(image)], monkeypatch)
+    assert image.stat().st_size > 0
