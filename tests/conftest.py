@@ -455,6 +455,16 @@ def generate_workchain():
         runner = get_manager().get_runner()
         process = instantiate_process(runner, process_class, **inputs)
 
+        def _submit(child_class, inputs=None, **kwargs):
+            """Create the child process and return its node, without scheduling it.
+
+            The test never runs the event loop, so a scheduled child would never be awaited.
+            """
+            child = runner.instantiate_process(child_class, **(inputs or {}), **kwargs)
+            return child.node
+
+        process.submit = _submit
+
         return process
 
     return _generate_workchain
